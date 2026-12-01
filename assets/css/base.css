@@ -1,6 +1,4 @@
-﻿@import url('./terminal-theme.css');
-
-:root {
+﻿:root {
     --verde-esmeralda: #0F6A4A;
     --verde-esmeralda-claro: #14805B;
     --verde-pino: #0D241C;
@@ -282,6 +280,10 @@ select:focus-visible {
     animation: cookieEntrada 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.costia-cookie-banner[hidden] {
+    display: none;
+}
+
 @keyframes cookieEntrada {
     from {
         opacity: 0;
@@ -306,6 +308,11 @@ select:focus-visible {
     font-size: 14px;
     font-weight: 700;
     color: #C39E5C;
+}
+
+.costia-cookie-header svg {
+    color: var(--verde-esmeralda);
+    flex-shrink: 0;
 }
 
 .costia-cookie-texto {
@@ -1086,10 +1093,14 @@ body .asesor-ollama-hint {
     navigation: auto;
 }
 
+::view-transition-group(root) {
+    animation-duration: 0ms;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 150ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-duration: 75ms;
+    animation-timing-function: ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

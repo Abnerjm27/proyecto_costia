@@ -2662,3 +2662,34 @@ body.dark-mode .canasta-flotante:hover {
     color: #0A1410;
 }
 
+#wizard-progress-fill {
+    width: 25%;
+}
+
+#alerta-desproporcion-gastos,
+#calc-mano-obra-box,
+#badge-rec-margen,
+#badge-rec-mult {
+    display: none;
+}
+
+.mano-obra-herramientas .costos-preset-btn svg {
+    margin-right: 4px;
+}
+
+.btn-aplicar-mo-icon {
+    margin-right: 6px;
+    vertical-align: -1px;
+}
+
+.multiplicador-presets-box--compact {
+    margin-top: 0;
+    margin-bottom: 14px;
+    border-top: none;
+}
+
+.btn-link-gastos-fijos svg {
+    margin-right: 6px;
+}
+
+

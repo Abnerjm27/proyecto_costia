@@ -1549,6 +1549,127 @@ body.dark-mode .vitrina-maps-link,
     color: #2BB67E;
 }
 
+/* === ESQUELETOS DE CARGA ASÍNCRONA (VITRINA & OFERTAS) === */
+@keyframes vitrinaSkelShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.vitrina-skel-card,
+.oferta-skel-item {
+    border-radius: 14px;
+    border: 1px solid var(--linea, rgba(26, 30, 27, 0.1));
+    background: var(--superficie, #FDFBF7);
+    overflow: hidden;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.oferta-skel-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+}
+
+.vitrina-skel-block {
+    border-radius: 8px;
+    background-color: #E7E0D3;
+    background-image: linear-gradient(90deg, #E7E0D3 0%, #F3EDE2 50%, #E7E0D3 100%);
+    background-size: 200% 100%;
+    animation: vitrinaSkelShimmer 1.15s ease-in-out infinite;
+}
+
+.vitrina-skel-media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+}
+
+.vitrina-skel-title {
+    width: 72%;
+    height: 18px;
+}
+
+.vitrina-skel-line {
+    width: 100%;
+    height: 13px;
+}
+
+.vitrina-skel-line--short {
+    width: 55%;
+}
+
+.oferta-skel-thumb {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+.oferta-skel-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.modal-recogida-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.modal-recogida-actions .btn-secundario,
+.modal-recogida-actions .btn-primario {
+    flex: 1;
+}
+
+.modal-recogida-actions #btn-listo-recogida {
+    flex: 0 0 auto;
+}
+
+.modal-reporte-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+#btn-confirmar-reporte {
+    background: #B42318;
+    border-color: #911D14;
+}
+
+#btn-confirmar-reporte:hover {
+    background: #911D14;
+}
+
+body.dark-mode .vitrina-skel-card,
+[data-theme="dark"] .vitrina-skel-card,
+body.dark-mode .oferta-skel-item,
+[data-theme="dark"] .oferta-skel-item {
+    background: #10211A;
+    border-color: rgba(246, 242, 234, 0.12);
+}
+
+body.dark-mode .vitrina-skel-block,
+[data-theme="dark"] .vitrina-skel-block {
+    background-color: rgba(255, 255, 255, 0.05);
+    background-image: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.05) 0%,
+        rgba(255, 255, 255, 0.11) 50%,
+        rgba(255, 255, 255, 0.05) 100%
+    );
+}
+
 /* === RESPETO A REDUCCIÓN DE MOVIMIENTO === */
 @media (prefers-reduced-motion: reduce) {
     .vitrina-card,
@@ -1559,7 +1680,8 @@ body.dark-mode .vitrina-maps-link,
     .btn-aplicar-sugerido,
     .alergeno-chip,
     .btn-oferta-accion,
-    .vitrina-btn-reportar {
+    .vitrina-btn-reportar,
+    .vitrina-skel-block {
         animation: none !important;
         transition: none !important;
         transform: none !important;

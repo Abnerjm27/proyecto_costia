@@ -1364,3 +1364,31 @@ body.dark-mode .tabla__btn--editar,
     border: 0;
 }
 
+.filtro-pill--alzas svg {
+    vertical-align: -1px;
+    margin-right: 4px;
+}
+
+#alzas-banner-info {
+    display: none;
+}
+
+.tabla-insumos .col-insumo-nombre {
+    width: 40%;
+}
+
+.tabla-insumos .col-insumo-unidad {
+    width: 14%;
+    text-align: center;
+}
+
+.tabla-insumos .col-insumo-costo {
+    width: 26%;
+}
+
+.tabla-insumos .col-insumo-acciones {
+    width: 20%;
+    text-align: right;
+}
+
+

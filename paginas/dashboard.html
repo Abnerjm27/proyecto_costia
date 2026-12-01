@@ -8,10 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/base.css?v=33">
+    <link rel="stylesheet" href="../assets/css/base.css?v=35">
     <link rel="stylesheet" href="../assets/css/terminal-theme.css?v=31">
-    <link rel="stylesheet" href="../assets/css/app-shell.css?v=34">
-    <link rel="stylesheet" href="../assets/css/app.css?v=31">
+    <link rel="stylesheet" href="../assets/css/app-shell.css?v=36">
+    <link rel="stylesheet" href="../assets/css/app.css?v=33">
     <link rel="stylesheet" href="../assets/css/productos.css?v=31">
     <link rel="icon" href="../assets/img/costia-icon-green.png">
     <link rel="manifest" href="../manifest.json">
@@ -268,23 +268,25 @@
 
                         <div class="chart-canvas-wrapper" id="curva-sensibilidad-canvas" role="img" aria-label="Gráfico interactivo comparativo de margen por canal"></div>
 
-                        <div class="chart-stress-bar">
-                            <div class="chart-stress-header">
-                                <label for="slider-inflacion-insumos" class="chart-stress-label">
-                                    ¿Qué pasa si suben tus insumos?:
-                                </label>
-                                <span class="chart-stress-val mono-val tabular-nums" id="inflacion-simulada-val">0%</span>
+                        <div class="chart-sim-controls-box">
+                            <div class="chart-stress-bar">
+                                <div class="chart-stress-header">
+                                    <label for="slider-inflacion-insumos" class="chart-stress-label">
+                                        ¿Qué pasa si suben tus insumos?:
+                                    </label>
+                                    <span class="chart-stress-val mono-val tabular-nums" id="inflacion-simulada-val">0%</span>
+                                </div>
+                                <input type="range" id="slider-inflacion-insumos" class="chart-stress-slider" min="0" max="30" step="5" value="0" aria-label="Porcentaje simulado de alza en insumos">
                             </div>
-                            <input type="range" id="slider-inflacion-insumos" class="chart-stress-slider" min="0" max="30" step="5" value="0" aria-label="Porcentaje simulado de alza en insumos">
-                        </div>
 
-                        <div class="sim-escenarios-bar" id="sim-escenarios-bar" role="group" aria-label="Escenarios rápidos de simulación">
-                            <span class="sim-escenarios-label">Escenarios:</span>
-                            <div class="sim-escenarios-pills">
-                                <button type="button" class="sim-escenario-pill activo" data-escenario="actual">Escenario actual</button>
-                                <button type="button" class="sim-escenario-pill" data-escenario="alza15">Insumos +15%</button>
-                                <button type="button" class="sim-escenario-pill" data-escenario="alza25">Insumos +25%</button>
-                                <button type="button" class="sim-escenario-pill" data-escenario="delivery">Enfoque Delivery</button>
+                            <div class="sim-escenarios-bar" id="sim-escenarios-bar" role="group" aria-label="Escenarios rápidos de simulación">
+                                <span class="sim-escenarios-label">Escenarios:</span>
+                                <div class="sim-escenarios-pills">
+                                    <button type="button" class="sim-escenario-pill activo" data-escenario="actual">Escenario actual</button>
+                                    <button type="button" class="sim-escenario-pill" data-escenario="alza15">Insumos +15%</button>
+                                    <button type="button" class="sim-escenario-pill" data-escenario="alza25">Insumos +25%</button>
+                                    <button type="button" class="sim-escenario-pill" data-escenario="delivery">Enfoque Delivery</button>
+                                </div>
                             </div>
                         </div>
 
@@ -331,21 +333,24 @@
                                 </div>
                             </div>
 
-                            <div class="pricing-form-group">
-                                <div class="margin-slider-header">
-                                    <label for="input-precio-manual-sim" class="pricing-form-label">O prueba un precio directo (COP)</label>
-                                    <button type="button" class="btn-link-reset-sim" id="btn-reset-precio-sim" style="display:none;">Usar margen %</button>
+                            <div class="pricing-advanced-box">
+                                <span class="pricing-advanced-label">Ajustes opcionales</span>
+                                <div class="pricing-form-group">
+                                    <div class="margin-slider-header">
+                                        <label for="input-precio-manual-sim" class="pricing-form-label">O prueba un precio directo (COP)</label>
+                                        <button type="button" class="btn-link-reset-sim" id="btn-reset-precio-sim">Usar margen %</button>
+                                    </div>
+                                    <div class="pricing-manual-input-wrap">
+                                        <span class="pricing-manual-prefix">$</span>
+                                        <input type="number" id="input-precio-manual-sim" class="pricing-manual-input mono-val" min="0" step="50" placeholder="Ej: 6000 para ver margen real">
+                                    </div>
                                 </div>
-                                <div class="pricing-manual-input-wrap">
-                                    <span class="pricing-manual-prefix">$</span>
-                                    <input type="number" id="input-precio-manual-sim" class="pricing-manual-input mono-val" min="0" step="50" placeholder="Ej: 6000 para ver margen real">
-                                </div>
-                            </div>
 
-                            <label class="sim-impo-toggle" for="toggle-impoconsumo-sim">
-                                <input type="checkbox" id="toggle-impoconsumo-sim">
-                                <span>Incluir Impoconsumo (<strong id="sim-impo-pct-label">8</strong>%) — solo si declaras este impuesto</span>
-                            </label>
+                                <label class="sim-impo-toggle" for="toggle-impoconsumo-sim">
+                                    <input type="checkbox" id="toggle-impoconsumo-sim">
+                                    <span>Incluir Impoconsumo (<strong id="sim-impo-pct-label">8</strong>%) — solo si declaras este impuesto</span>
+                                </label>
+                            </div>
 
                             <div class="pricing-calc-summary">
                                 <div class="pricing-breakdown-list">
@@ -438,7 +443,7 @@
                         </div>
                     </div>
 
-                    <p class="be-global-resumen-vivo" id="be-global-resumen-vivo" style="margin-bottom:0;"></p>
+                    <p class="be-global-resumen-vivo" id="be-global-resumen-vivo"></p>
                 </div>
             </section>
 
@@ -457,7 +462,7 @@
 <script src="../assets/js/models.js?v=31"></script>
 <script src="../assets/js/store.js?v=31"></script>
 <script src="../assets/js/theme.js?v=31"></script>
-<script src="../assets/js/app-shell.js?v=33"></script>
+<script src="../assets/js/app-shell.js?v=34"></script>
 <script src="../assets/js/asesor/asesor-finanzas.js?v=31"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="../assets/js/dashboard.js?v=31"></script>

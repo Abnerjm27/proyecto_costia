@@ -1939,7 +1939,7 @@ class CrearProductoController {
         const boxCalc = document.getElementById('calc-mano-obra-box');
         btnToggleCalc?.addEventListener('click', () => {
             if (!boxCalc) return;
-            const visible = boxCalc.style.display !== 'none';
+            const visible = window.getComputedStyle(boxCalc).display !== 'none';
             boxCalc.style.display = visible ? 'none' : 'block';
             if (!visible) {
                 this.recalcularDetalleManualManoObra();

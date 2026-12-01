@@ -8,11 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/base.css?v=33">
+    <link rel="stylesheet" href="../assets/css/base.css?v=35">
     <link rel="stylesheet" href="../assets/css/terminal-theme.css?v=31">
-    <link rel="stylesheet" href="../assets/css/app-shell.css?v=34">
-    <link rel="stylesheet" href="../assets/css/app.css?v=31">
-    <link rel="stylesheet" href="../assets/css/crear-producto.css?v=31">
+    <link rel="stylesheet" href="../assets/css/app-shell.css?v=36">
+    <link rel="stylesheet" href="../assets/css/app.css?v=33">
+    <link rel="stylesheet" href="../assets/css/crear-producto.css?v=32">
     <link rel="icon" href="../assets/img/costia-icon.png">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#071F17">
@@ -153,7 +153,7 @@
                                 </button>
                             </div>
                             <div class="wizard-progress-track" aria-hidden="true">
-                                <div class="wizard-progress-fill" id="wizard-progress-fill" style="width: 25%;"></div>
+                                <div class="wizard-progress-fill" id="wizard-progress-fill"></div>
                             </div>
                         </nav>
 
@@ -398,7 +398,7 @@
                                 </div>
 
                                 <!-- Alerta de Gasto Desproporcionado (oculta por defecto) -->
-                                <div class="alerta-desproporcion-box" id="alerta-desproporcion-gastos" style="display: none;" role="alert">
+                                <div class="alerta-desproporcion-box" id="alerta-desproporcion-gastos" role="alert">
                                     <div class="alerta-desproporcion-box__contenido">
                                         <svg class="svg-inline-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                                         <span id="alerta-desproporcion-texto">
@@ -469,21 +469,21 @@
                                             <button type="button" class="costos-preset-btn" data-campo="costo-mano-obra" data-valor="6500">1h preparación ($6.500)</button>
                                             <button type="button" class="costos-preset-btn" data-campo="costo-mano-obra" data-valor="13000">2h preparación ($13.000)</button>
                                             <button type="button" class="costos-preset-btn costos-preset-btn--highlight" id="btn-cargar-gastos-fijos-form" title="Calcula la cuota automática de lote con los gastos fijos guardados de tu negocio">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                                                 Calcular con mis Gastos Fijos
                                             </button>
                                             <button type="button" class="costos-preset-btn" id="btn-cargar-cuota-porcion" title="Carga la cuota prorrateada por porción individual (10 porciones/lote)">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                                                 Porción individual (<span id="txt-preset-porcion">$2.804</span>)
                                             </button>
                                             <button type="button" class="costos-preset-btn" id="btn-toggle-calc-mano-obra">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
                                                 Calculadora manual detallada
                                             </button>
                                         </div>
 
                                         <!-- Panel Desplegable de la Calculadora Manual -->
-                                        <div class="calc-mano-obra-box" id="calc-mano-obra-box" style="display: none;">
+                                        <div class="calc-mano-obra-box" id="calc-mano-obra-box">
                                             <div class="calc-mano-obra-header">
                                                 <h3>Calculadora Manual de Mano de Obra y Costos Ocultos</h3>
                                                 <span class="calc-mano-obra-ayuda">Estima con precisión tiempo invertido, recibos de gas/luz y local sin depender de la IA.</span>
@@ -531,7 +531,7 @@
                                                     <strong id="calc-total-preview-val">$10.000</strong>
                                                 </div>
                                                 <button type="button" class="btn-primario" id="btn-aplicar-calc-mano-obra">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" style="margin-right:6px;vertical-align:-1px;"><polyline points="20 6 9 17 4 12"/></svg>Aplicar este valor al lote
+                                                    <svg class="btn-aplicar-mo-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Aplicar este valor al lote
                                                 </button>
                                             </div>
                                         </div>
@@ -615,7 +615,7 @@
                                         aria-selected="true"
                                     >
                                         <span>Margen %</span>
-                                        <span class="modo-tab__badge-sugerido" id="badge-rec-margen" style="display:none;">Sugerido</span>
+                                        <span class="modo-tab__badge-sugerido" id="badge-rec-margen">Sugerido</span>
                                     </button>
                                     <button
                                         type="button"
@@ -625,7 +625,7 @@
                                         aria-selected="false"
                                     >
                                         <span>Multiplicador ×</span>
-                                        <span class="modo-tab__badge-sugerido" id="badge-rec-mult" style="display:none;">Sugerido</span>
+                                        <span class="modo-tab__badge-sugerido" id="badge-rec-mult">Sugerido</span>
                                     </button>
                                 </div>
 
@@ -684,7 +684,7 @@
                                 <!-- PANEL: Multiplicador -->
                                 <div class="panel-modo" id="panel-multiplicador">
 
-                                    <div class="multiplicador-presets-box" style="margin-top:0; margin-bottom:14px; border-top:none;">
+                                    <div class="multiplicador-presets-box multiplicador-presets-box--compact">
                                         <span class="margen-presets-label">Multiplicadores comerciales directos:</span>
                                         <div class="costos-presets-row">
                                             <button type="button" class="costos-preset-btn" data-multiplicador="2.0">×2.0 (Costo × 2 · Margen 50%)</button>
@@ -722,7 +722,7 @@
                                             <span>Los gastos fijos y el perfil general de tu negocio se administran en Configuración para no tener que responder preguntas repetitivas en cada receta.</span>
                                         </div>
                                         <button type="button" class="btn-secundario btn-link-gastos-fijos" id="btn-abrir-cfg-desde-receta">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                                             Configuración del Negocio
                                         </button>
                                     </div>
@@ -895,7 +895,7 @@
 <script src="../assets/js/models.js?v=31"></script>
 <script src="../assets/js/store.js?v=31"></script>
 <script src="../assets/js/theme.js?v=31"></script>
-<script src="../assets/js/app-shell.js?v=33"></script>
-<script src="../assets/js/crear-producto.js?v=31"></script>
+<script src="../assets/js/app-shell.js?v=34"></script>
+<script src="../assets/js/crear-producto.js?v=32"></script>
 </body>
 </html>

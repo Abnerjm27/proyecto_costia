@@ -1,0 +1,243 @@
+/* ============================================================
+   legal.css — Estilos compartidos para páginas legales
+   (Privacidad / Cookies / Habeas Data y Términos & Retracto)
+   ============================================================ */
+
+body {
+    background-color: var(--fondo-claro, #F6F2EA);
+    color: var(--tinta, #10211B);
+    font-family: var(--font-texto);
+    line-height: 1.6;
+    padding: 30px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.privacidad-container {
+    width: 100%;
+    max-width: 820px;
+}
+
+.terminos-container {
+    width: 100%;
+    max-width: 840px;
+}
+
+.privacidad-topbar,
+.terminos-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.privacidad-marca,
+.terminos-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--verde-pino, #0D241C);
+    font-family: var(--font-titulos);
+    font-weight: 700;
+    font-size: 20px;
+}
+
+.privacidad-marca img,
+.terminos-marca img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.btn-volver-app {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #FDFBF7;
+    border: 1px solid var(--linea-fuerte, #D9CFBA);
+    border-radius: 10px;
+    color: var(--verde-pino, #0D241C);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-volver-app:hover {
+    background: var(--verde-pino, #0D241C);
+    color: #FDFBF7;
+    border-color: var(--verde-pino, #0D241C);
+}
+
+.privacidad-hoja,
+.terminos-hoja {
+    background: #FDFBF7;
+    border: 1px solid var(--linea, #E4DCCA);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px -8px rgba(13, 36, 28, 0.08);
+    padding: 44px 48px;
+}
+
+@media (max-width: 640px) {
+    .privacidad-hoja,
+    .terminos-hoja {
+        padding: 24px 20px;
+    }
+}
+
+.privacidad-badge,
+.terminos-badge {
+    display: inline-block;
+    background: rgba(15, 106, 74, 0.1);
+    color: var(--verde-esmeralda, #0F6A4A);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+}
+
+.privacidad-titulo,
+.terminos-titulo {
+    font-family: var(--font-titulos);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--verde-pino, #0D241C);
+    line-height: 1.25;
+    margin-bottom: 12px;
+}
+
+.privacidad-fecha,
+.terminos-fecha {
+    font-size: 13px;
+    color: var(--texto-secundario, #4E554F);
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--linea, #E4DCCA);
+    padding-bottom: 16px;
+}
+
+.privacidad-resumen,
+.terminos-resumen {
+    background: #FBF1E8;
+    border: 1px solid rgba(163, 80, 24, 0.24);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14.5px;
+    color: #10211B;
+    margin-bottom: 32px;
+}
+
+.privacidad-seccion,
+.terminos-seccion {
+    margin-bottom: 32px;
+}
+
+.privacidad-seccion h2,
+.terminos-seccion h2 {
+    font-family: var(--font-titulos);
+    font-size: 20px;
+    color: var(--verde-pino, #0D241C);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.privacidad-seccion p,
+.terminos-seccion p {
+    font-size: 14.5px;
+    color: var(--tinta, #10211B);
+    margin-bottom: 12px;
+}
+
+.privacidad-seccion ul,
+.terminos-seccion ul {
+    padding-left: 20px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.privacidad-seccion li,
+.terminos-seccion li {
+    margin-bottom: 6px;
+}
+
+.privacidad-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 16px 0;
+}
+
+.privacidad-tabla th,
+.privacidad-tabla td {
+    border: 1px solid var(--linea);
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.privacidad-tabla th {
+    background: #F2F7F4;
+    color: var(--verde-pino);
+    font-weight: 600;
+}
+
+.privacidad-destacado {
+    background: #FFFDF0;
+    border: 1px solid rgba(140, 71, 14, 0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    color: #5C320A;
+    margin-top: 14px;
+}
+
+.terminos-destacado-legal {
+    background: #FBF1E8;
+    border: 1px solid rgba(163, 80, 24, 0.28);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: #6E320C;
+    margin: 16px 0;
+    line-height: 1.55;
+}
+
+.terminos-destacado-verde {
+    background: #E8F2EC;
+    border: 1px solid rgba(15, 106, 74, 0.22);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--verde-pino, #0D241C);
+    margin: 16px 0;
+    line-height: 1.55;
+}
+
+.privacidad-footer-cta {
+    margin-top: 40px;
+    text-align: center;
+    border-top: 1px solid var(--linea);
+    padding-top: 24px;
+}
+
+.terminos-footer-cta {
+    margin-top: 40px;
+    text-align: center;
+    border-top: 1px solid var(--linea);
+    padding-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.legal-correo-destacado {
+    color: var(--verde-esmeralda);
+}

@@ -42,6 +42,7 @@ class OfertasCierreController {
         this.cargarPerfilLocal();
         this.sincronizarChipsAlergenos();
         this.vincularEventos();
+        this.renderizarSkeletonOfertas();
 
         if (typeof Store !== 'undefined' && typeof Store.verificarSesion === 'function') {
             await Store.verificarSesion();
@@ -54,6 +55,21 @@ class OfertasCierreController {
         this.renderizarTodo();
 
         this.timerInterval = setInterval(() => this.actualizarContadoresEnVivo(), 30000);
+    }
+
+    renderizarSkeletonOfertas() {
+        const cont = document.getElementById('mis-ofertas-lista');
+        if (!cont) return;
+        const item = `
+            <div class="oferta-skel-item" aria-hidden="true">
+                <div class="vitrina-skel-block oferta-skel-thumb"></div>
+                <div class="oferta-skel-body">
+                    <div class="vitrina-skel-block vitrina-skel-title"></div>
+                    <div class="vitrina-skel-block vitrina-skel-line vitrina-skel-line--short"></div>
+                </div>
+            </div>
+        `;
+        cont.innerHTML = item + item;
     }
 
     cargarDatosCatalogo() {

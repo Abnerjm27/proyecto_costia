@@ -1,6 +1,6 @@
 {
   "0": "StoreService",
-  "1": "UnidadConverter",
+  "1": "Producto",
   "2": "OfertaController",
   "3": "CrearProductoController",
   "4": "Usuario",
@@ -24,7 +24,7 @@
   "22": "registro.php",
   "23": "session.php",
   "24": "conexion.php",
-  "25": ".getConnection",
+  "25": "InsumoController",
   "26": "configuracion.php",
   "27": "AsesorFinanzas",
   "28": "Documento de Diseño: Organización Estructural del Proyecto Costia",
@@ -56,11 +56,14 @@
   "54": "productos.spec.js",
   "55": "responsive.spec.js",
   "56": "ofertas.php",
-  "57": "🎓 COSTIA — Guía de Estudio y Defensa de Proyecto",
+  "57": "ConfiguracionController",
   "58": "models.js",
-  "59": "Producto",
-  "60": "Costia — Guía Completa de Estudio, Arquitectura, Librerías y Pitch con Datos Verificados",
+  "59": "UnidadConverter",
+  "60": "🎓 COSTIA — Guía de Estudio y Defensa de Proyecto",
   "61": "Costia — Sistema de Costeo Gastronómico y Fijación de Precios de Venta",
   "62": "PDO",
-  "63": "6. Pitch de Presentación con Datos Verificados"
+  "63": "10. Banco de Preguntas Trampa del Docente y Respuestas Modelo",
+  "64": ".getConnection",
+  "65": "4. Guion de Exposición Minuto a Minuto (8 a 10 min)",
+  "66": "7. Lógica Matemática, Tributaria y Gastronómica de Costeo"
 }

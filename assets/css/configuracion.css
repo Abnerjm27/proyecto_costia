@@ -511,4 +511,42 @@ body.dark-mode .lote-preset-btn:not(.activo),
     color: #EDE6D8 !important;
 }
 
+.config-header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.config-header-actions svg {
+    margin-right: 6px;
+}
+
+.config-input--moneda {
+    background: #F4F7F5;
+    opacity: 0.8;
+}
+
+#kpi-cfg-fijos-mes {
+    color: #A3D9C9;
+    font-weight: 700;
+}
+
+.config-field-hint--legal {
+    font-size: 0.86rem;
+    color: #3D4F47;
+    line-height: 1.5;
+}
+
+body.dark-mode .config-input--moneda,
+[data-theme="dark"] .config-input--moneda {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+body.dark-mode .config-field-hint--legal,
+[data-theme="dark"] .config-field-hint--legal {
+    color: #B8B3A6;
+}
+
+
 

@@ -37,9 +37,24 @@ class VitrinaPublicaController {
 
     async iniciar() {
         this.vincularEventos();
+        this.renderizarSkeletonGrid();
         await this.cargarOfertasPublicas();
         this.renderizarGrid();
         this.timerInterval = setInterval(() => this.actualizarContadores(), 30000);
+    }
+
+    renderizarSkeletonGrid() {
+        const grid = document.getElementById('vitrina-grid');
+        if (!grid) return;
+        const card = `
+            <article class="vitrina-skel-card" aria-hidden="true">
+                <div class="vitrina-skel-block vitrina-skel-media"></div>
+                <div class="vitrina-skel-block vitrina-skel-title"></div>
+                <div class="vitrina-skel-block vitrina-skel-line"></div>
+                <div class="vitrina-skel-block vitrina-skel-line vitrina-skel-line--short"></div>
+            </article>
+        `;
+        grid.innerHTML = card + card + card;
     }
 
     crearDemosIniciales() {

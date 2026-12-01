@@ -2041,3 +2041,65 @@ body:has(.bottom-nav) .asesor-fab-container,
     box-shadow: 0 4px 12px rgba(7, 31, 23, 0.35);
 }
 
+#btn-reset-precio-sim {
+    display: none;
+}
+
+#be-global-resumen-vivo {
+    margin-bottom: 0;
+}
+
+.barra-herramientas--equilibrio {
+    margin-bottom: 14px;
+}
+
+/* Pulido de carga cognitiva y región común en Simulador (dashboard.html) */
+.chart-sim-controls-box {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--papel-suave, #F9F6F0);
+    border: 1px solid var(--linea, rgba(26, 30, 27, 0.1));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chart-sim-controls-box > .chart-stress-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.pricing-advanced-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--papel-suave, #F9F6F0);
+    border: 1px dashed var(--linea-fuerte, rgba(26, 30, 27, 0.16));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pricing-advanced-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--texto-secundario, #4E554F);
+}
+
+body.dark-mode .chart-sim-controls-box,
+[data-theme="dark"] .chart-sim-controls-box,
+body.dark-mode .pricing-advanced-box,
+[data-theme="dark"] .pricing-advanced-box {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(246, 242, 234, 0.14);
+}
+
+body.dark-mode .pricing-advanced-label,
+[data-theme="dark"] .pricing-advanced-label {
+    color: #9CA69F;
+}
+
+

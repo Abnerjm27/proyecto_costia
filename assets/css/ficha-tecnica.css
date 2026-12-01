@@ -1115,3 +1115,49 @@ body.dark-mode .btn-abrir-ficha,
     color: #FDFBF7 !important;
 }
 
+body.ficha-preview-body {
+    font-family: 'Source Sans 3', -apple-system, sans-serif;
+    background: #E8EFEA;
+    color: var(--tinta, #10211B);
+    line-height: 1.45;
+    padding: 30px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+.btn-inline-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#vista-hoja-container,
+#vista-catalogo-pdf-container {
+    display: none;
+}
+
+.ficha-tabla .col-ingrediente {
+    width: 38%;
+}
+
+.ficha-tabla .col-cantidad {
+    width: 14%;
+}
+
+.ficha-tabla .col-unidad {
+    width: 12%;
+}
+
+.ficha-tabla .col-costo-unit,
+.ficha-tabla .col-subtotal {
+    width: 18%;
+}
+
+.ficha-tabla .td-loading-center {
+    text-align: center;
+}
+
+

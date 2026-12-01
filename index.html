@@ -7,8 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/base.css?v=33">
-    <link rel="stylesheet" href="assets/css/presentacion.css?v=31">
+    <link rel="stylesheet" href="assets/css/base.css?v=35">
+    <link rel="stylesheet" href="assets/css/presentacion.css?v=32">
     <link rel="icon" href="assets/img/costia-icon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#071F17">
@@ -176,9 +176,9 @@
                             <span>ESTRUCTURA DE CADA UNIDAD VENDIDA</span>
                         </div>
                         <div class="mesa-barra" role="img" aria-label="Composición porcentual del precio: insumos, servicios y utilidad">
-                            <div class="mesa-barra__seg seg-costo" id="barra-seg-costo" style="width: 34%;"></div>
-                            <div class="mesa-barra__seg seg-fijos" id="barra-seg-fijos" style="width: 6%;"></div>
-                            <div class="mesa-barra__seg seg-utilidad" id="barra-seg-utilidad" style="width: 60%;"></div>
+                            <div class="mesa-barra__seg seg-costo" id="barra-seg-costo"></div>
+                            <div class="mesa-barra__seg seg-fijos" id="barra-seg-fijos"></div>
+                            <div class="mesa-barra__seg seg-utilidad" id="barra-seg-utilidad"></div>
                         </div>
                         <div class="mesa-leyenda">
                             <span><i class="dot-costo" aria-hidden="true"></i> Insumos <strong id="leyenda-pct-costo">34%</strong></span>
@@ -555,8 +555,8 @@
             <div class="footer-bottom">
                 <p>&copy; 2026 Costia. Todos los derechos reservados. Desarrollado con rigor artesanal en Colombia.</p>
                 <div class="footer-legal-links">
-                    <a href="paginas/terminos.html" style="color:inherit;text-decoration:underline;margin-right:12px;">Términos &amp; Retracto</a>
-                    <a href="paginas/privacidad.html" style="color:inherit;text-decoration:underline;margin-right:12px;">Privacidad, Cookies &amp; Habeas Data</a>
+                    <a href="paginas/terminos.html">Términos &amp; Retracto</a>
+                    <a href="paginas/privacidad.html">Privacidad, Cookies &amp; Habeas Data</a>
                     <span>Versión 2.0 Atelier</span>
                 </div>
             </div>
@@ -564,10 +564,10 @@
     </footer>
 
     <!-- BANNER DE TRANSPARENCIA DE COOKIES TÉCNICAS (Sin trackers) -->
-    <aside id="banner-cookies" class="costia-cookie-banner" role="region" aria-label="Aviso de cookies y privacidad" style="display:none;">
+    <aside id="banner-cookies" class="costia-cookie-banner" role="region" aria-label="Aviso de cookies y privacidad" hidden>
         <div class="costia-cookie-contenido">
             <div class="costia-cookie-header">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--verde-esmeralda);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 <span>Transparencia y Privacidad</span>
             </div>
             <p class="costia-cookie-texto">
@@ -587,12 +587,12 @@
             var banner = document.getElementById('banner-cookies');
             var btnAceptar = document.getElementById('btn-aceptar-cookies');
             if (banner && !localStorage.getItem('costia_cookie_consent')) {
-                banner.style.display = 'block';
+                banner.hidden = false;
             }
             if (btnAceptar) {
                 btnAceptar.addEventListener('click', function() {
                     localStorage.setItem('costia_cookie_consent', '1');
-                    if (banner) banner.style.display = 'none';
+                    if (banner) banner.hidden = true;
                 });
             }
         })();

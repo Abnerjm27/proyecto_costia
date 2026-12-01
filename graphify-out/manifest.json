@@ -1,8 +1,8 @@
 {
   "assets/js/crear-producto.js": {
-    "mtime": 1795808106.458994,
-    "seen": 1795808357.8342855,
-    "ast_hash": "406387193dec91982f54d7a498a13199",
+    "mtime": 1796079760.4617374,
+    "seen": 1796079859.65275,
+    "ast_hash": "f39e720c755da75e4ae51f6e887f9abc",
     "semantic_hash": ""
   },
   "assets/js/insumos.js": {
@@ -144,39 +144,39 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1795816231.9053001,
-    "seen": 1795816285.785084,
-    "ast_hash": "f8007badad43630a6e585e6b62b3d9dd",
+    "mtime": 1796078462.7400806,
+    "seen": 1796078499.4176197,
+    "ast_hash": "712bc21db747876661a06f475698a72f",
     "semantic_hash": ""
   },
   "paginas/crear-producto.html": {
-    "mtime": 1795816912.1886337,
-    "seen": 1795816938.0375128,
-    "ast_hash": "92715538a51dded866c02b8bc7e97608",
+    "mtime": 1796079774.5191,
+    "seen": 1796079859.6843235,
+    "ast_hash": "bae7d466a134a8a41f0bb888bb31a36a",
     "semantic_hash": ""
   },
   "paginas/insumos.html": {
-    "mtime": 1795816912.2041621,
-    "seen": 1795816938.0375128,
-    "ast_hash": "833d1bf4f69319d8dcc276c11c5ecdbb",
+    "mtime": 1796079648.5332935,
+    "seen": 1796079667.4119122,
+    "ast_hash": "a9e5736125d8e4c39a9a04c898d019bf",
     "semantic_hash": ""
   },
   "paginas/login.html": {
-    "mtime": 1795816232.0687456,
-    "seen": 1795816285.785084,
-    "ast_hash": "0545296a472b94a47a3ef81c44ac64ef",
+    "mtime": 1796079648.5366426,
+    "seen": 1796079667.4119122,
+    "ast_hash": "19f40d6f11d04f394269c15e4c337d7d",
     "semantic_hash": ""
   },
   "paginas/productos.html": {
-    "mtime": 1795816912.214672,
-    "seen": 1795816938.0385127,
-    "ast_hash": "25adc99f8749b1a6d2ff8f6f76adc9ec",
+    "mtime": 1796079648.5474555,
+    "seen": 1796079667.4119122,
+    "ast_hash": "460dfe7a13ebe1bdc22764472bac0df7",
     "semantic_hash": ""
   },
   "paginas/registro.html": {
-    "mtime": 1795816232.0946374,
-    "seen": 1795816285.785084,
-    "ast_hash": "1097ec4a06aa3327260d6b82bf9dcacb",
+    "mtime": 1796079648.5512319,
+    "seen": 1796079667.4119122,
+    "ast_hash": "5c7fa1f3e297cc17b9d794a4a390efd9",
     "semantic_hash": ""
   },
   "assets/img/bell.svg": {
@@ -306,15 +306,15 @@
     "semantic_hash": ""
   },
   "paginas/ficha-preview.html": {
-    "mtime": 1795816232.0443041,
-    "seen": 1795816285.785084,
-    "ast_hash": "187ebd693df5b446113b52e44431b977",
+    "mtime": 1796079773.2032945,
+    "seen": 1796079859.6853359,
+    "ast_hash": "b70d6aa82f91bd0e7ea4f0ffd594b4ae",
     "semantic_hash": ""
   },
   "paginas/ficha-tecnica.html": {
-    "mtime": 1795816912.2006896,
-    "seen": 1795816938.0375128,
-    "ast_hash": "6aa5fb9424c619ee384fc3b6bc3f38ca",
+    "mtime": 1796079772.06114,
+    "seen": 1796079859.6853359,
+    "ast_hash": "e60418565a4e4f075a7ff575c36e9c0c",
     "semantic_hash": ""
   },
   "assets/js/asesor/asesor-finanzas.js": {
@@ -444,21 +444,21 @@
     "semantic_hash": ""
   },
   "paginas/privacidad.html": {
-    "mtime": 1795816232.0798442,
-    "seen": 1795816285.785084,
-    "ast_hash": "aa8d65cb51ad67a08332ab2652311b3b",
+    "mtime": 1796079457.0511928,
+    "seen": 1796079667.4119122,
+    "ast_hash": "44ce7b0af08f49163a7a9428ee12482d",
     "semantic_hash": ""
   },
   "paginas/terminos.html": {
-    "mtime": 1795816232.1008956,
-    "seen": 1795816285.785084,
-    "ast_hash": "9728b58f6f8bf007077660fa6ab4bc0b",
+    "mtime": 1796079461.2089467,
+    "seen": 1796079667.4119122,
+    "ast_hash": "efa5bdb8c54570060bf352393ea252d3",
     "semantic_hash": ""
   },
   "assets/js/ficha-tecnica.js": {
-    "mtime": 1795807921.3766756,
-    "seen": 1795808357.8342855,
-    "ast_hash": "1bd14e7a830d92bb6f0b6ebf3bd97f4f",
+    "mtime": 1796079759.2609508,
+    "seen": 1796079859.6537662,
+    "ast_hash": "0041a568d708fb4678fac59f79c967b3",
     "semantic_hash": ""
   },
   "backend/api/eliminar-cuenta.php": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "assets/js/app-shell.js": {
-    "mtime": 1795816226.3756745,
-    "seen": 1795816285.7364807,
-    "ast_hash": "a758f0399503477a1043c0a2e198b380",
+    "mtime": 1796078453.0582182,
+    "seen": 1796078499.3835042,
+    "ast_hash": "03a29eb05ee62db1e4b1582ff8d1c0dc",
     "semantic_hash": ""
   },
   "tests/responsive.spec.js": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "paginas/dashboard.html": {
-    "mtime": 1795816912.1925697,
-    "seen": 1795816938.0375128,
-    "ast_hash": "33a5f503092b0b3a017f1dea3edfbc08",
+    "mtime": 1796079648.518772,
+    "seen": 1796079667.4119122,
+    "ast_hash": "66d2f07743e8ab74fab118e2b8b0177a",
     "semantic_hash": ""
   },
   "assets/js/asesor/asesor-comandos.js": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "paginas/configuracion.html": {
-    "mtime": 1795816912.0644703,
-    "seen": 1795816938.0375128,
-    "ast_hash": "d68813b7894669dc99c03a9d983e720c",
+    "mtime": 1796079648.4221961,
+    "seen": 1796079667.4119122,
+    "ast_hash": "9afa5d191f0ab68f6fb20851d9ddb81a",
     "semantic_hash": ""
   },
   "tests/audit-zones.spec.js": {
@@ -606,21 +606,21 @@
     "semantic_hash": ""
   },
   "paginas/equilibrio.html": {
-    "mtime": 1795816912.1959243,
-    "seen": 1795816938.0375128,
-    "ast_hash": "5ae5739ddbc549f0297140c738220a2b",
+    "mtime": 1796079648.5220892,
+    "seen": 1796079667.4119122,
+    "ast_hash": "134a0bf5d4ec22e5257ef09782b46eb7",
     "semantic_hash": ""
   },
   "assets/js/ofertas-cierre.js": {
-    "mtime": 1795807924.1618154,
-    "seen": 1795808357.8352854,
-    "ast_hash": "dff683ae0a95d095f246bbf0b1ba2122",
+    "mtime": 1796078454.0945725,
+    "seen": 1796078499.3930428,
+    "ast_hash": "46bc9cea2472aff25a30a3ef3f38e6d2",
     "semantic_hash": ""
   },
   "assets/js/vitrina.js": {
-    "mtime": 1795489316.2835803,
-    "seen": 1795489394.3174326,
-    "ast_hash": "1ddad06879d77de3d1568f975a34740c",
+    "mtime": 1796078455.1820607,
+    "seen": 1796078499.394041,
+    "ast_hash": "64b723efb0dd32a7164e52766aa9a482",
     "semantic_hash": ""
   },
   "backend/api/ofertas.php": {
@@ -642,15 +642,15 @@
     "semantic_hash": ""
   },
   "paginas/ofertas-cierre.html": {
-    "mtime": 1795816912.2088547,
-    "seen": 1795816938.0385127,
-    "ast_hash": "ec0e37ecb5b22067b6ab05efaa366773",
+    "mtime": 1796079648.5404892,
+    "seen": 1796079667.4119122,
+    "ast_hash": "15a9739bd4ce171d71157ee3de7a2724",
     "semantic_hash": ""
   },
   "paginas/vitrina.html": {
-    "mtime": 1795816232.1101804,
-    "seen": 1795816285.785084,
-    "ast_hash": "1ed7609a97b65ec021b4ff3150eb3d96",
+    "mtime": 1796079648.5583375,
+    "seen": 1796079667.4119122,
+    "ast_hash": "0ad2429ba5d20bb50c64fa3210f72e12",
     "semantic_hash": ""
   },
   "assets/img/ofertas/croissant.png": {
@@ -759,12 +759,6 @@
     "mtime": 1795815357.6630204,
     "seen": 1795815403.2959783,
     "ast_hash": "12a25ab9ac7774bcb0c66d5135b1e0cd",
-    "semantic_hash": ""
-  },
-  "docs/GUIA_ESTUDIO_Y_PITCH_COSTIA.md": {
-    "mtime": 1795821365.5566883,
-    "seen": 1795821388.5739784,
-    "ast_hash": "4c75c281f53eecc8174921bea1e4a428",
     "semantic_hash": ""
   },
   "package-lock.json": {

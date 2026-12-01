@@ -28,7 +28,7 @@ class FichaTecnicaControlador {
             // MODO EXPORTACIÓN DE CATÁLOGO COMPLETO EN PDF (Ver y exportar todos los productos)
             if (seccionCatalogo) seccionCatalogo.style.display = 'none';
             if (vistaHoja) vistaHoja.style.display = 'none';
-            if (vistaCatalogoPdf) vistaCatalogoPdf.style.display = '';
+            if (vistaCatalogoPdf) vistaCatalogoPdf.style.display = 'block';
 
             this.renderizarCatalogoCompletoPdf(productos, insumos);
         } else if (prodId) {
@@ -38,14 +38,14 @@ class FichaTecnicaControlador {
 
             if (seccionCatalogo) seccionCatalogo.style.display = 'none';
             if (vistaCatalogoPdf) vistaCatalogoPdf.style.display = 'none';
-            if (vistaHoja) vistaHoja.style.display = '';
+            if (vistaHoja) vistaHoja.style.display = 'block';
 
             this.renderizarSelector(productos, activoId);
             this.cargarFicha(activoId);
         } else {
             // MODO CATÁLOGO (Listado organizado sin hoja abajo)
             if (seccionCatalogo) {
-                seccionCatalogo.style.display = '';
+                seccionCatalogo.style.display = 'block';
                 if (vistaHoja) vistaHoja.style.display = 'none';
                 if (vistaCatalogoPdf) vistaCatalogoPdf.style.display = 'none';
                 this.renderizarCatalogo(productos, insumos, '');

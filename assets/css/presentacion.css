@@ -678,14 +678,17 @@ body.pagina-atelier {
 }
 
 .seg-costo {
+    width: 34%;
     background-color: var(--cobre-costo);
 }
 
 .seg-fijos {
+    width: 6%;
     background-color: var(--gris-fijos);
 }
 
 .seg-utilidad {
+    width: 60%;
     background-color: var(--esmeralda-accion);
 }
 
@@ -1476,6 +1479,12 @@ body.pagina-atelier {
     border-top: 1px solid rgba(240, 247, 244, 0.12);
     font-size: 0.82rem;
     color: #8FA69D;
+}
+
+.footer-legal-links a {
+    color: inherit;
+    text-decoration: underline;
+    margin-right: 12px;
 }
 
 .footer-legal-links span {

@@ -229,17 +229,42 @@ class AppShell {
         });
 
         this.sidebar.querySelectorAll('.sidebar-item-link').forEach(link => {
-            link.addEventListener('click', () => {
+            const href = link.getAttribute('href');
+            const esEnlaceNavegacion = link.tagName === 'A' && href && link.id !== 'btn-sidebar-logout';
+
+            link.addEventListener('click', (e) => {
                 if (window.innerWidth < 900) {
                     this.cerrarDrawer();
                 }
+
+                if (!esEnlaceNavegacion || link.classList.contains('activo')) return;
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+                let url;
+                try {
+                    url = new URL(href, window.location.href);
+                } catch (_) {
+                    return;
+                }
+                if (url.origin !== window.location.origin || !url.pathname.toLowerCase().endsWith('.html')) return;
+
+                e.preventDefault();
+                this.mostrarEsqueletoNavegacion(link, url.href);
+                requestAnimationFrame(() => {
+                    window.location.href = url.href;
+                });
             });
 
-            if (!link.classList.contains('activo')) {
-                const prefetchDestino = () => this.precargarDocumento(link.getAttribute('href'));
+            if (esEnlaceNavegacion && !link.classList.contains('activo')) {
+                const prefetchDestino = () => this.precargarDocumento(href);
                 link.addEventListener('pointerenter', prefetchDestino, { passive: true });
                 link.addEventListener('focusin', prefetchDestino, { passive: true });
+                link.addEventListener('touchstart', prefetchDestino, { passive: true });
             }
+        });
+
+        window.addEventListener('pageshow', () => {
+            this.limpiarEsqueletoNavegacion();
         });
 
         const linkAsesor = document.getElementById('link-sidebar-asesor');
@@ -280,6 +305,140 @@ class AppShell {
         document.body.classList.remove('sidebar-open');
         if (this.backdrop) this.backdrop.classList.remove('activo');
         if (this.btnMobileToggle) this.btnMobileToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    obtenerVarianteSkeleton(href) {
+        const ruta = (href || '').toLowerCase();
+        if (ruta.includes('dashboard.html') || ruta.includes('equilibrio.html')) return 'dashboard';
+        if (ruta.includes('insumos.html') || ruta.includes('productos.html')) return 'grid';
+        if (ruta.includes('crear-producto.html')) return 'wizard';
+        return 'split';
+    }
+
+    construirHtmlSkeleton(variante) {
+        const headerHtml = `
+            <div class="costia-skel-header">
+                <div class="costia-skel costia-skel-title"></div>
+                <div class="costia-skel costia-skel-line costia-skel-line--md"></div>
+            </div>
+        `;
+
+        if (variante === 'dashboard') {
+            return `
+                ${headerHtml}
+                <div class="costia-skel-kpis">
+                    <div class="costia-skel costia-skel-kpi"></div>
+                    <div class="costia-skel costia-skel-kpi"></div>
+                    <div class="costia-skel costia-skel-kpi"></div>
+                    <div class="costia-skel costia-skel-kpi"></div>
+                </div>
+                <div class="costia-skel-split">
+                    <div class="costia-skel costia-skel-panel"></div>
+                    <div class="costia-skel costia-skel-panel"></div>
+                </div>
+            `;
+        }
+
+        if (variante === 'grid') {
+            return `
+                ${headerHtml}
+                <div class="costia-skel-kpis">
+                    <div class="costia-skel costia-skel-kpi"></div>
+                    <div class="costia-skel costia-skel-kpi"></div>
+                    <div class="costia-skel costia-skel-kpi"></div>
+                </div>
+                <div class="costia-skel-pills">
+                    <div class="costia-skel costia-skel-pill"></div>
+                    <div class="costia-skel costia-skel-pill"></div>
+                    <div class="costia-skel costia-skel-pill"></div>
+                </div>
+                <div class="costia-skel-grid">
+                    <div class="costia-skel costia-skel-card"></div>
+                    <div class="costia-skel costia-skel-card"></div>
+                    <div class="costia-skel costia-skel-card"></div>
+                    <div class="costia-skel costia-skel-card"></div>
+                    <div class="costia-skel costia-skel-card"></div>
+                    <div class="costia-skel costia-skel-card"></div>
+                </div>
+            `;
+        }
+
+        if (variante === 'wizard') {
+            return `
+                ${headerHtml}
+                <div class="costia-skel-pills">
+                    <div class="costia-skel costia-skel-pill"></div>
+                    <div class="costia-skel costia-skel-pill"></div>
+                    <div class="costia-skel costia-skel-pill"></div>
+                    <div class="costia-skel costia-skel-pill"></div>
+                </div>
+                <div class="costia-skel-split">
+                    <div class="costia-skel costia-skel-panel"></div>
+                    <div class="costia-skel costia-skel-panel"></div>
+                </div>
+            `;
+        }
+
+        return `
+            ${headerHtml}
+            <div class="costia-skel-split">
+                <div class="costia-skel costia-skel-panel"></div>
+                <div class="costia-skel costia-skel-panel"></div>
+            </div>
+        `;
+    }
+
+    mostrarEsqueletoNavegacion(linkEl, href) {
+        if (this.sidebar && linkEl) {
+            this.sidebar.querySelectorAll('.sidebar-item-link').forEach((item) => {
+                item.classList.remove('activo');
+                item.removeAttribute('aria-current');
+            });
+            linkEl.classList.add('activo');
+            linkEl.setAttribute('aria-current', 'page');
+        }
+
+        const labelEl = linkEl?.querySelector('.sidebar-icon-label span');
+        const tituloEl = document.querySelector('.topbar-context-title');
+        if (tituloEl && labelEl && labelEl.textContent) {
+            tituloEl.textContent = labelEl.textContent.trim();
+        }
+
+        const viewport = document.querySelector('.terminal-content-viewport');
+        if (!viewport) return;
+
+        viewport.classList.add('is-nav-loading');
+
+        if (!viewport.querySelector('.costia-nav-progress')) {
+            const barra = document.createElement('div');
+            barra.className = 'costia-nav-progress';
+            barra.setAttribute('aria-hidden', 'true');
+            viewport.prepend(barra);
+        }
+
+        let skel = viewport.querySelector('.costia-page-skeleton');
+        if (!skel) {
+            skel = document.createElement('div');
+            skel.className = 'costia-page-skeleton';
+            skel.setAttribute('role', 'status');
+            skel.setAttribute('aria-live', 'polite');
+            skel.setAttribute('aria-label', 'Cargando módulo...');
+            const topbar = viewport.querySelector('.topbar-status-bar');
+            if (topbar) {
+                topbar.insertAdjacentElement('afterend', skel);
+            } else {
+                viewport.appendChild(skel);
+            }
+        }
+        skel.innerHTML = this.construirHtmlSkeleton(this.obtenerVarianteSkeleton(href));
+    }
+
+    limpiarEsqueletoNavegacion() {
+        const viewport = document.querySelector('.terminal-content-viewport');
+        if (!viewport) return;
+        viewport.classList.remove('is-nav-loading');
+        viewport.querySelector('.costia-nav-progress')?.remove();
+        viewport.querySelector('.costia-page-skeleton')?.remove();
     }
 
     precargarDocumento(href) {
