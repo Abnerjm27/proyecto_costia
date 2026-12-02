@@ -8,11 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/base.css?v=35">
-    <link rel="stylesheet" href="../assets/css/terminal-theme.css?v=31">
-    <link rel="stylesheet" href="../assets/css/app-shell.css?v=36">
+    <link rel="stylesheet" href="../assets/css/base.css?v=36">
+    <link rel="stylesheet" href="../assets/css/terminal-theme.css?v=33">
+    <link rel="stylesheet" href="../assets/css/app-shell.css?v=37">
     <link rel="stylesheet" href="../assets/css/app.css?v=34">
-    <link rel="stylesheet" href="../assets/css/configuracion.css?v=37">
+    <link rel="stylesheet" href="../assets/css/configuracion.css?v=39">
     <link rel="icon" href="../assets/img/costia-icon-green.png">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#071F17">
@@ -72,39 +72,65 @@
                     </div>
                 </div>
 
-                <!-- ARQUITECTURA MAESTRO-DETALLE -->
-                <div class="config-shell">
+                <!-- ARQUITECTURA MAESTRO-DETALLE (ESCRITORIO) / DRILL-DOWN (MÓVIL) -->
+                <div class="config-shell" id="config-shell">
 
                     <!-- MENÚ LATERAL DE SECCIONES -->
                     <nav class="config-nav" role="tablist" aria-label="Secciones de configuración" aria-orientation="vertical">
                         <button type="button" class="config-nav__item activo" id="cfg-nav-perfil" data-config-section="perfil" role="tab" aria-selected="true" aria-controls="panel-cfg-perfil">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                            <span>Perfil del negocio</span>
+                            <span class="config-nav__text">
+                                <span class="config-nav__label">Perfil del negocio</span>
+                                <small class="config-nav__desc">Nombre comercial, giro y moneda COP</small>
+                            </span>
+                            <svg class="config-nav__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                         </button>
 
                         <button type="button" class="config-nav__item" id="cfg-nav-costos" data-config-section="costos" role="tab" aria-selected="false" aria-controls="panel-cfg-costos" tabindex="-1">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                            <span>Costos fijos y prorrateo</span>
+                            <span class="config-nav__text">
+                                <span class="config-nav__label">Costos fijos y prorrateo</span>
+                                <small class="config-nav__desc">Arriendo, servicios, nómina y cuota por lote</small>
+                            </span>
+                            <svg class="config-nav__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                         </button>
 
                         <button type="button" class="config-nav__item" id="cfg-nav-precios" data-config-section="precios" role="tab" aria-selected="false" aria-controls="panel-cfg-precios" tabindex="-1">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="18"/></svg>
-                            <span>Precios e impuestos</span>
+                            <span class="config-nav__text">
+                                <span class="config-nav__label">Precios e impuestos</span>
+                                <small class="config-nav__desc">Márgenes sugeridos, delivery e Impoconsumo</small>
+                            </span>
+                            <svg class="config-nav__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                         </button>
 
                         <button type="button" class="config-nav__item" id="cfg-nav-seguridad" data-config-section="seguridad" role="tab" aria-selected="false" aria-controls="panel-cfg-seguridad" tabindex="-1">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            <span>Seguridad y sesión</span>
+                            <span class="config-nav__text">
+                                <span class="config-nav__label">Seguridad y sesión</span>
+                                <small class="config-nav__desc">Cambiar contraseña y cerrar sesión</small>
+                            </span>
+                            <svg class="config-nav__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                         </button>
 
                         <button type="button" class="config-nav__item" id="cfg-nav-datos" data-config-section="datos" role="tab" aria-selected="false" aria-controls="panel-cfg-datos" tabindex="-1">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
-                            <span>Respaldo y datos</span>
+                            <span class="config-nav__text">
+                                <span class="config-nav__label">Respaldo y datos</span>
+                                <small class="config-nav__desc">Exportar/importar JSON, PDF y restaurar demo</small>
+                            </span>
+                            <svg class="config-nav__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                         </button>
                     </nav>
 
                     <!-- LIENZO DE DETALLE -->
                     <div class="config-stage">
+                        <div class="config-mobile-back-bar">
+                            <button type="button" class="config-mobile-back-btn" id="btn-cfg-movil-volver">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                                <span>Todas las secciones</span>
+                            </button>
+                        </div>
 
                         <!-- SECCIÓN 1: PERFIL DEL NEGOCIO -->
                         <section class="config-section" id="panel-cfg-perfil" data-config-panel="perfil" role="tabpanel" aria-labelledby="cfg-nav-perfil">
@@ -421,9 +447,9 @@
 
 <!-- Scripts de la Aplicación -->
 <script src="../assets/js/models.js?v=31"></script>
-<script src="../assets/js/store.js?v=33"></script>
+<script src="../assets/js/store.js?v=35"></script>
 <script src="../assets/js/theme.js?v=31"></script>
-<script src="../assets/js/app-shell.js?v=35"></script>
-<script src="../assets/js/configuracion.js?v=33"></script>
+<script src="../assets/js/app-shell.js?v=37"></script>
+<script src="../assets/js/configuracion.js?v=35"></script>
 </body>
 </html>

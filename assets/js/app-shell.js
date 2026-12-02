@@ -101,8 +101,9 @@ class AppShell {
     }
 
     esAdminVisible() {
-        if (this.obtenerPaginaActual() === 'admin') return true;
-        if (typeof Store !== 'undefined' && Store.usuario && Store.usuario.rol === 'admin') return true;
+        if (typeof Store !== 'undefined' && Store.tieneSesion) {
+            return Boolean(Store.usuario && Store.usuario.rol === 'admin');
+        }
         try {
             return localStorage.getItem('costia_demo_rol') === 'admin';
         } catch (_) {

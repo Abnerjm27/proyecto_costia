@@ -66,6 +66,7 @@
 
 /* Modo Oscuro Alternativo (Madera Oscura & Tinta Nocturna) */
 [data-theme="dark"] {
+    --focus-ring: #2BB67E;
     --cp-bg-dark: #0A1410;
     --cp-surface-dark: #11201A;
     --cp-surface-elevated: #182B23;

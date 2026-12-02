@@ -1,8 +1,39 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Costia — Panel Admin (Atelier Cálido), Seguridad e Importación JSON', () => {
+  test('modo demo normal no tiene permisos de administrador ni muestra Moderación', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 850 });
+    await page.goto('/paginas/dashboard.html');
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.locator('#link-sidebar-admin')).toHaveCount(0);
+
+    await page.goto('/paginas/admin.html');
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#admin-acceso-denegado')).toBeVisible();
+    await expect(page.locator('#admin-workspace')).toBeHidden();
+  });
+
+  test('entrar al modo Demo desde login limpia residuos de Administración Costia', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 850 });
+    await page.goto('/paginas/login.html');
+    await page.evaluate(() => {
+      localStorage.setItem('costia_demo_rol', 'admin');
+      localStorage.setItem('costia_negocio', 'Administración Costia');
+    });
+
+    await page.click('.auth-demo a');
+    await page.waitForURL('**/productos.html');
+    await expect(page.locator('#link-sidebar-admin')).toHaveCount(0);
+
+    await page.goto('/paginas/configuracion.html');
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#cfg-negocio-nombre')).toHaveValue('Panadería El Roble');
+  });
+
   test('carga el panel Admin con diseño Atelier, KPIs, tabs, modo oscuro y cero CSS en línea', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 850 });
+    await page.addInitScript(() => localStorage.setItem('costia_demo_rol', 'admin'));
     await page.goto('/paginas/admin.html');
     await page.waitForLoadState('networkidle');
 
@@ -68,7 +99,8 @@ test.describe('Costia — Panel Admin (Atelier Cálido), Seguridad e Importació
     // Debe desaparecer de la vitrina pública inmediatamente
     await expect(page.locator('#vitrina-grid')).not.toContainText(productoReportado);
 
-    // 2. Abrir el panel Admin y revisar la bandeja de reportadas
+    // 2. Abrir el panel Admin autenticado como administrador local y revisar reportadas
+    await page.evaluate(() => localStorage.setItem('costia_demo_rol', 'admin'));
     await page.goto('/paginas/admin.html');
 
     const cardReportada = page.locator('#admin-ofertas-lista .admin-oferta-card--reportada').filter({ hasText: productoReportado });
@@ -91,6 +123,7 @@ test.describe('Costia — Panel Admin (Atelier Cálido), Seguridad e Importació
 
   test('permite suspender y reactivar una cuenta de negocio desde Admin', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 850 });
+    await page.addInitScript(() => localStorage.setItem('costia_demo_rol', 'admin'));
     await page.goto('/paginas/admin.html');
     await page.waitForLoadState('networkidle');
 
@@ -160,5 +193,35 @@ test.describe('Costia — Panel Admin (Atelier Cálido), Seguridad e Importació
     await expect(page.locator('#cfg-negocio-nombre')).toHaveValue('Horno Dorado Backup');
     await page.click('#cfg-nav-costos');
     await expect(page.locator('#cfg-input-arriendo')).toHaveValue('950000');
+  });
+
+  test('previene XSS en Store.confirmar/toast y soporta teclado WAI-ARIA en tabs de Admin', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 850 });
+    await page.addInitScript(() => localStorage.setItem('costia_demo_rol', 'admin'));
+    await page.goto('/paginas/admin.html');
+    await page.waitForLoadState('networkidle');
+
+    // 1. Verificar navegación por teclado ArrowRight en .admin-tabs
+    await page.locator('#tab-admin-ofertas').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#tab-admin-usuarios')).toBeFocused();
+    await expect(page.locator('#panel-admin-usuarios')).toBeVisible();
+
+    // 2. Verificar que payloads HTML/JS en Store.confirmar se escapan como texto plano
+    await page.evaluate(() => {
+      window.__xssDisparado = false;
+      Store.confirmar({
+        titulo: '<img src=x onerror="window.__xssDisparado=true">',
+        subtitulo: '<script>window.__xssDisparado=true</script>Prueba segura',
+      });
+    });
+
+    const modal = page.locator('#costia-confirm-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal.locator('#costia-confirm-titulo')).toContainText('<img src=x');
+    const xss = await page.evaluate(() => window.__xssDisparado);
+    expect(xss).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
   });
 });

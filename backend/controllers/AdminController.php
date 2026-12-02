@@ -46,40 +46,47 @@ class AdminController {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
             ");
         } catch (Throwable $e) {
-            // Ignorar si no hay permisos DDL o ya existen
+            error_log('Error asegurarEsquemaAdmin AdminController: ' . $e->getMessage());
         }
+    }
+
+    private function sanitizarImagenUrl(?string $url): ?string {
+        if ($url === null) return null;
+        $limpia = trim($url);
+        if ($limpia === '') return null;
+        if (str_starts_with($limpia, '../assets/') || str_starts_with($limpia, 'assets/')) {
+            return mb_substr($limpia, 0, 255, 'UTF-8');
+        }
+        return null;
     }
 
     public function verificarAdminActivo(int $adminId): bool {
         if ($adminId <= 0) return false;
         try {
-            $stmt = $this->db->prepare("SELECT rol, estado FROM usuarios WHERE id = ?");
+            $stmt = $this->db->prepare("SELECT rol, estado FROM usuarios WHERE id = ? LIMIT 1");
             $stmt->execute([$adminId]);
             $fila = $stmt->fetch();
             return $fila
                 && ($fila['rol'] ?? 'negocio') === 'admin'
                 && ($fila['estado'] ?? 'activo') === 'activo';
         } catch (PDOException $e) {
-            return false;
+            error_log('Error verificarAdminActivo AdminController: ' . $e->getMessage());
+            throw $e;
         }
     }
 
     private function registrarAuditoria(int $adminId, string $accion, string $entidad, int $entidadId, string $detalle = ''): void {
-        try {
-            $stmt = $this->db->prepare("
-                INSERT INTO admin_auditoria (admin_id, accion, entidad, entidad_id, detalle)
-                VALUES (?, ?, ?, ?, ?)
-            ");
-            $stmt->execute([
-                $adminId,
-                mb_substr($accion, 0, 60, 'UTF-8'),
-                mb_substr($entidad, 0, 40, 'UTF-8'),
-                $entidadId,
-                mb_substr($detalle, 0, 255, 'UTF-8'),
-            ]);
-        } catch (PDOException $e) {
-            error_log('Error registrarAuditoria AdminController: ' . $e->getMessage());
-        }
+        $stmt = $this->db->prepare("
+            INSERT INTO admin_auditoria (admin_id, accion, entidad, entidad_id, detalle)
+            VALUES (?, ?, ?, ?, ?)
+        ");
+        $stmt->execute([
+            $adminId,
+            mb_substr($accion, 0, 60, 'UTF-8'),
+            mb_substr($entidad, 0, 40, 'UTF-8'),
+            $entidadId,
+            mb_substr($detalle, 0, 255, 'UTF-8'),
+        ]);
     }
 
     public function obtenerResumen(): array {
@@ -163,7 +170,7 @@ class AdminController {
                 'contacto_publico'     => $r['contacto_publico'],
                 'alergenos'            => $r['alergenos'] ?? '',
                 'nota_frescura'        => $r['nota_frescura'] ?? '',
-                'imagen_url'           => $r['imagen_url'] ?? null,
+                'imagen_url'           => $this->sanitizarImagenUrl($r['imagen_url'] ?? null),
                 'expira_en'            => $r['expira_en'],
                 'estado'               => $r['estado'],
                 'motivo_reporte'       => $r['motivo_reporte'] ?? null,
@@ -264,6 +271,8 @@ class AdminController {
                 return ['status' => 'error', 'codigo' => 404, 'mensaje' => 'La oferta indicada no existe.'];
             }
 
+            $this->db->beginTransaction();
+
             $stmtUpd = $this->db->prepare("
                 UPDATE ofertas_cierre
                 SET estado = 'activa', motivo_reporte = NULL
@@ -279,12 +288,17 @@ class AdminController {
                 sprintf('Reactivada: %s (%s)', $oferta['producto_nombre'], $oferta['negocio_nombre'])
             );
 
+            $this->db->commit();
+
             return [
                 'status'  => 'success',
                 'codigo'  => 200,
                 'mensaje' => 'Oferta reactivada y visible nuevamente en la vitrina.',
             ];
         } catch (PDOException $e) {
+            if ($this->db->inTransaction()) {
+                try { $this->db->rollBack(); } catch (Throwable $_) {}
+            }
             error_log('Error reactivarOferta AdminController: ' . $e->getMessage());
             return ['status' => 'error', 'codigo' => 500, 'mensaje' => 'No se pudo reactivar la oferta.'];
         }
@@ -304,6 +318,8 @@ class AdminController {
                 return ['status' => 'error', 'codigo' => 404, 'mensaje' => 'La oferta indicada no existe.'];
             }
 
+            $this->db->beginTransaction();
+
             $stmtUpd = $this->db->prepare("UPDATE ofertas_cierre SET estado = 'retirada' WHERE id = ?");
             $stmtUpd->execute([$ofertaId]);
 
@@ -315,12 +331,17 @@ class AdminController {
                 sprintf('Retirada por moderación: %s (%s)', $oferta['producto_nombre'], $oferta['negocio_nombre'])
             );
 
+            $this->db->commit();
+
             return [
                 'status'  => 'success',
                 'codigo'  => 200,
                 'mensaje' => 'Oferta retirada definitivamente de la vitrina.',
             ];
         } catch (PDOException $e) {
+            if ($this->db->inTransaction()) {
+                try { $this->db->rollBack(); } catch (Throwable $_) {}
+            }
             error_log('Error retirarOferta AdminController: ' . $e->getMessage());
             return ['status' => 'error', 'codigo' => 500, 'mensaje' => 'No se pudo retirar la oferta.'];
         }
@@ -363,8 +384,6 @@ class AdminController {
                 $stmtRet->execute([$targetUserId]);
             }
 
-            $this->db->commit();
-
             $accionLog = $nuevoEstado === 'suspendido' ? 'suspender_usuario' : 'activar_usuario';
             $detalleLog = sprintf(
                 '%s cuenta: %s (%s)',
@@ -373,6 +392,8 @@ class AdminController {
                 $target['email']
             );
             $this->registrarAuditoria($adminId, $accionLog, 'usuario', $targetUserId, $detalleLog);
+
+            $this->db->commit();
 
             return [
                 'status'  => 'success',
@@ -383,7 +404,7 @@ class AdminController {
             ];
         } catch (PDOException $e) {
             if ($this->db->inTransaction()) {
-                $this->db->rollBack();
+                try { $this->db->rollBack(); } catch (Throwable $_) {}
             }
             error_log('Error cambiarEstadoUsuario AdminController: ' . $e->getMessage());
             return ['status' => 'error', 'codigo' => 500, 'mensaje' => 'No se pudo actualizar el estado de la cuenta.'];

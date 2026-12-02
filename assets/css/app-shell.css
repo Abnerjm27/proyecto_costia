@@ -210,7 +210,8 @@ body.sidebar-open .costia-drawer-backdrop {
         height: 100dvh;
         z-index: 999;
         transform: translateX(-100%);
-        transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        visibility: hidden;
+        transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.28s;
         box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
         overflow-y: auto;
     }
@@ -218,6 +219,8 @@ body.sidebar-open .costia-drawer-backdrop {
     .terminal-sidebar.drawer-abierto,
     body.sidebar-open .terminal-sidebar {
         transform: translateX(0);
+        visibility: visible;
+        transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
     }
 }
 
@@ -779,6 +782,7 @@ button.asesor-chip.asesor-chip--ok {
    ============================================================ */
 @media (max-width: 899px) {
     .topbar-status-bar {
+        top: 56px;
         padding: 8px 12px;
         gap: 8px 10px;
         min-height: auto;
@@ -1159,7 +1163,7 @@ body.dark-mode .config-field select,
 [data-theme="dark"] .config-field input,
 [data-theme="dark"] .config-field select {
     background: #0A1410 !important;
-    border-color: rgba(246, 242, 234, 0.15) !important;
+    border-color: rgba(246, 242, 234, 0.26);
     color: #F4F0E6 !important;
 }
 

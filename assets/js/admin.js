@@ -42,7 +42,6 @@ class AdminPanelController {
 
     async iniciar() {
         this.vincularEventos();
-        this.renderizarSkeletonInicial();
 
         let autenticado = false;
         if (typeof Store !== 'undefined' && typeof Store.verificarSesion === 'function') {
@@ -51,20 +50,46 @@ class AdminPanelController {
 
         if (autenticado && Store.usuario) {
             if (Store.usuario.rol !== 'admin') {
+                try { localStorage.removeItem('costia_demo_rol'); } catch (_) {}
                 this.mostrarAccesoDenegado();
                 return;
             }
-            const cargoBackend = await this.cargarDesdeBackend();
-            if (cargoBackend) {
-                this.modoBackend = true;
-                this.renderizarTodo();
+            const resBackend = await this.cargarDesdeBackend();
+            if (resBackend.denegado) {
+                this.mostrarAccesoDenegado();
                 return;
             }
+            if (!resBackend.ok) {
+                this.modoBackend = true;
+                this.mostrarWorkspace();
+                const lista = document.getElementById('admin-ofertas-lista');
+                if (lista) {
+                    const esc = (v) => (typeof Store !== 'undefined' ? Store.escapeHtml(v) : String(v || ''));
+                    lista.innerHTML = `<div class="admin-empty-state" role="alert">${esc(resBackend.mensaje || 'No se pudo cargar el panel desde MySQL.')}</div>`;
+                }
+                Store?.toast(resBackend.mensaje || 'Error al cargar el panel desde el servidor.', 'error');
+                return;
+            }
+            this.modoBackend = true;
+            this.mostrarWorkspace();
+            this.renderizarTodo();
+            return;
         }
 
-        // Modo demo local (sin sesión backend o DB local sin conexión)
+        // Modo local: solo permitido si se inició sesión explícitamente como administrador
+        let esAdminLocal = false;
+        try {
+            esAdminLocal = localStorage.getItem('costia_demo_rol') === 'admin';
+        } catch (_) {}
+
+        if (!esAdminLocal) {
+            this.mostrarAccesoDenegado();
+            return;
+        }
+
         this.modoBackend = false;
-        localStorage.setItem('costia_demo_rol', 'admin');
+        this.mostrarWorkspace();
+        this.renderizarSkeletonInicial();
         if (window.appShell && typeof window.appShell.renderizarShellUnificado === 'function') {
             window.appShell.renderizarShellUnificado();
             window.appShell.vincularEventos();
@@ -74,6 +99,13 @@ class AdminPanelController {
 
         this.cargarDesdeLocal();
         this.renderizarTodo();
+    }
+
+    mostrarWorkspace() {
+        const ws = document.getElementById('admin-workspace');
+        const denegado = document.getElementById('admin-acceso-denegado');
+        if (ws) ws.hidden = false;
+        if (denegado) denegado.hidden = true;
     }
 
     mostrarAccesoDenegado() {
@@ -95,12 +127,15 @@ class AdminPanelController {
         try {
             const res = await fetch('../backend/api/admin.php?accion=resumen', { cache: 'no-store' });
             if (res.status === 401 || res.status === 403) {
-                this.mostrarAccesoDenegado();
-                return true;
+                return { ok: false, denegado: true };
             }
-            if (!res.ok) return false;
+            if (!res.ok) {
+                return { ok: false, mensaje: `Error del servidor administrativo (HTTP ${res.status}).` };
+            }
             const data = await res.json();
-            if (data.status !== 'success') return false;
+            if (data.status !== 'success') {
+                return { ok: false, mensaje: data.mensaje || 'Respuesta inválida del servidor administrativo.' };
+            }
 
             this.datos = {
                 metricas:  data.metricas || {},
@@ -108,9 +143,10 @@ class AdminPanelController {
                 usuarios:  Array.isArray(data.usuarios) ? data.usuarios : [],
                 auditoria: Array.isArray(data.auditoria) ? data.auditoria : [],
             };
-            return true;
-        } catch (_) {
-            return false;
+            return { ok: true };
+        } catch (err) {
+            console.error('Error cargando resumen de administración:', err);
+            return { ok: false, mensaje: 'No se pudo conectar con la API de administración.' };
         }
     }
 
@@ -242,15 +278,43 @@ class AdminPanelController {
     }
 
     vincularEventos() {
-        document.querySelectorAll('[data-admin-tab]').forEach((tab) => {
+        const tabs = Array.from(document.querySelectorAll('[data-admin-tab]'));
+        tabs.forEach((tab, idx) => {
             tab.addEventListener('click', () => {
                 this.cambiarTab(tab.dataset.adminTab);
+            });
+
+            tab.addEventListener('keydown', (e) => {
+                let destinoIdx = null;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    destinoIdx = (idx + 1) % tabs.length;
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    destinoIdx = (idx - 1 + tabs.length) % tabs.length;
+                } else if (e.key === 'Home') {
+                    destinoIdx = 0;
+                } else if (e.key === 'End') {
+                    destinoIdx = tabs.length - 1;
+                }
+                if (destinoIdx !== null) {
+                    e.preventDefault();
+                    const siguiente = tabs[destinoIdx];
+                    siguiente.focus();
+                    this.cambiarTab(siguiente.dataset.adminTab);
+                }
             });
         });
 
         document.getElementById('btn-admin-refrescar')?.addEventListener('click', async () => {
             if (this.modoBackend) {
-                await this.cargarDesdeBackend();
+                const resBackend = await this.cargarDesdeBackend();
+                if (resBackend.denegado) {
+                    this.mostrarAccesoDenegado();
+                    return;
+                }
+                if (!resBackend.ok) {
+                    Store?.toast(resBackend.mensaje || 'No se pudo actualizar el panel.', 'error');
+                    return;
+                }
             } else {
                 this.cargarDesdeLocal();
             }
@@ -317,10 +381,19 @@ class AdminPanelController {
             const activa = tab.dataset.adminTab === nombreTab;
             tab.classList.toggle('activo', activa);
             tab.setAttribute('aria-selected', activa ? 'true' : 'false');
+            tab.setAttribute('tabindex', activa ? '0' : '-1');
         });
         document.getElementById('panel-admin-ofertas').hidden   = nombreTab !== 'ofertas';
         document.getElementById('panel-admin-usuarios').hidden  = nombreTab !== 'usuarios';
         document.getElementById('panel-admin-auditoria').hidden = nombreTab !== 'auditoria';
+    }
+
+    _headersPostAdmin() {
+        const headers = { 'Content-Type': 'application/json' };
+        if (typeof Store !== 'undefined' && Store.csrfToken) {
+            headers['X-CSRF-Token'] = Store.csrfToken;
+        }
+        return headers;
     }
 
     async reactivarOferta(ofertaId) {
@@ -328,19 +401,24 @@ class AdminPanelController {
             try {
                 const res = await fetch('../backend/api/admin.php', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: this._headersPostAdmin(),
                     body: JSON.stringify({ accion: 'reactivar_oferta', oferta_id: ofertaId }),
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok || data.status !== 'success') {
-                    Store?.toast(data.mensaje || 'No se pudo reactivar la oferta.', 'error');
+                    Store?.toast(data.mensaje || `No se pudo reactivar la oferta (HTTP ${res.status}).`, 'error');
                     return;
                 }
-                await this.cargarDesdeBackend();
+                const resSync = await this.cargarDesdeBackend();
+                if (!resSync.ok) {
+                    Store?.toast(resSync.mensaje || 'Oferta reactivada, pero falló al refrescar la vista.', 'info');
+                    return;
+                }
                 this.renderizarTodo();
                 Store?.toast(data.mensaje || 'Oferta reactivada.', 'exito');
                 return;
-            } catch (_) {
+            } catch (err) {
+                console.error('Error en reactivarOferta:', err);
                 Store?.toast('Error de conexión al reactivar la oferta.', 'error');
                 return;
             }
@@ -383,19 +461,24 @@ class AdminPanelController {
             try {
                 const res = await fetch('../backend/api/admin.php', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: this._headersPostAdmin(),
                     body: JSON.stringify({ accion: 'retirar_oferta', oferta_id: ofertaId }),
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok || data.status !== 'success') {
-                    Store?.toast(data.mensaje || 'No se pudo retirar la oferta.', 'error');
+                    Store?.toast(data.mensaje || `No se pudo retirar la oferta (HTTP ${res.status}).`, 'error');
                     return;
                 }
-                await this.cargarDesdeBackend();
+                const resSync = await this.cargarDesdeBackend();
+                if (!resSync.ok) {
+                    Store?.toast(resSync.mensaje || 'Oferta retirada, pero falló al refrescar la vista.', 'info');
+                    return;
+                }
                 this.renderizarTodo();
                 Store?.toast(data.mensaje || 'Oferta retirada.', 'info');
                 return;
-            } catch (_) {
+            } catch (err) {
+                console.error('Error en retirarOferta:', err);
                 Store?.toast('Error de conexión al retirar la oferta.', 'error');
                 return;
             }
@@ -442,23 +525,28 @@ class AdminPanelController {
             try {
                 const res = await fetch('../backend/api/admin.php', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: this._headersPostAdmin(),
                     body: JSON.stringify({
                         accion: 'cambiar_estado_usuario',
                         usuario_id: usuarioId,
                         estado: nuevoEstado,
                     }),
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok || data.status !== 'success') {
-                    Store?.toast(data.mensaje || 'No se pudo actualizar la cuenta.', 'error');
+                    Store?.toast(data.mensaje || `No se pudo actualizar la cuenta (HTTP ${res.status}).`, 'error');
                     return;
                 }
-                await this.cargarDesdeBackend();
+                const resSync = await this.cargarDesdeBackend();
+                if (!resSync.ok) {
+                    Store?.toast(resSync.mensaje || 'Estado actualizado, pero falló al refrescar la tabla.', 'info');
+                    return;
+                }
                 this.renderizarTodo();
                 Store?.toast(data.mensaje || 'Estado de cuenta actualizado.', 'exito');
                 return;
-            } catch (_) {
+            } catch (err) {
+                console.error('Error en cambiarEstadoUsuario:', err);
                 Store?.toast('Error de conexión al actualizar la cuenta.', 'error');
                 return;
             }

@@ -61,6 +61,7 @@
 }
 
 .admin-modo-badge[hidden],
+.admin-workspace[hidden],
 .admin-panel[hidden],
 .admin-acceso-denegado[hidden],
 .admin-tab__badge[hidden] {

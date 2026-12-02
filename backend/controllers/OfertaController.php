@@ -137,19 +137,33 @@ class OfertaController {
      * Publica una nueva oferta de excedente con validación sanitaria y de precios.
      */
     public function crear(int $usuarioId, array $data): array {
+        $negocioUsuario = '';
         try {
-            $stmtEstado = $this->db->prepare("SELECT estado FROM usuarios WHERE id = ?");
+            $stmtEstado = $this->db->prepare("SELECT negocio, estado FROM usuarios WHERE id = ? LIMIT 1");
             $stmtEstado->execute([$usuarioId]);
             $filaEstado = $stmtEstado->fetch();
-            if ($filaEstado && ($filaEstado['estado'] ?? 'activo') === 'suspendido') {
+            if (!$filaEstado) {
+                return [
+                    'status'  => 'error',
+                    'codigo'  => 401,
+                    'mensaje' => 'Tu cuenta no existe o la sesión expiró.',
+                ];
+            }
+            if (($filaEstado['estado'] ?? 'activo') === 'suspendido') {
                 return [
                     'status'  => 'error',
                     'codigo'  => 403,
                     'mensaje' => 'Tu cuenta está suspendida para publicar ofertas en la vitrina.',
                 ];
             }
+            $negocioUsuario = trim((string)($filaEstado['negocio'] ?? ''));
         } catch (Throwable $e) {
-            // Ignorar si la columna estado aún no existe en entornos legados
+            error_log('Error verificando cuenta en OfertaController::crear: ' . $e->getMessage());
+            return [
+                'status'  => 'error',
+                'codigo'  => 500,
+                'mensaje' => 'No se pudo validar el estado de tu cuenta antes de publicar.',
+            ];
         }
 
         $declaracion = filter_var($data['declaracion_sanitaria'] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -170,7 +184,8 @@ class OfertaController {
             ];
         }
 
-        $negocioNombre    = mb_substr(trim((string)($data['negocio_nombre'] ?? '')), 0, 120, 'UTF-8');
+        $negocioNombreRaw = $negocioUsuario !== '' ? $negocioUsuario : trim((string)($data['negocio_nombre'] ?? ''));
+        $negocioNombre    = mb_substr($negocioNombreRaw, 0, 120, 'UTF-8');
         $productoNombre   = mb_substr(trim((string)($data['producto_nombre'] ?? '')), 0, 150, 'UTF-8');
         $horarioRecogida  = mb_substr(trim((string)($data['horario_recogida'] ?? '')), 0, 80, 'UTF-8');
         $paisRaw          = trim((string)($data['pais'] ?? 'Colombia'));
@@ -240,6 +255,22 @@ class OfertaController {
         $productoId = isset($data['producto_id']) && is_numeric($data['producto_id']) && (int)$data['producto_id'] > 0
             ? (int)$data['producto_id']
             : null;
+        if ($productoId !== null) {
+            try {
+                $stmtProd = $this->db->prepare("SELECT id FROM productos WHERE id = ? AND usuario_id = ? LIMIT 1");
+                $stmtProd->execute([$productoId, $usuarioId]);
+                if (!$stmtProd->fetch()) {
+                    return [
+                        'status'  => 'error',
+                        'codigo'  => 403,
+                        'mensaje' => 'El producto asociado no pertenece a tu cuenta.',
+                    ];
+                }
+            } catch (PDOException $e) {
+                error_log('Error validando producto_id en OfertaController::crear: ' . $e->getMessage());
+                return ['status' => 'error', 'codigo' => 500, 'mensaje' => 'No se pudo verificar el producto asociado.'];
+            }
+        }
         $imagenUrl = $this->sanitizarImagenUrl($data['imagen_url'] ?? null);
         $latitud   = $this->sanitizarCoordenada($data['latitud'] ?? null, -90.0, 90.0);
         $longitud  = $this->sanitizarCoordenada($data['longitud'] ?? null, -180.0, 180.0);
@@ -404,6 +435,31 @@ class OfertaController {
             ];
         }
 
+        // Límite básico anti-abuso: máx. 5 reportes por IP cada 10 minutos
+        $ip = preg_replace('/[^a-f0-9.:]/i', '', (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0')) ?: '0.0.0.0';
+        $rateFile = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'costia_rep_' . md5($ip) . '.json';
+        $ahora = time();
+        $ventana = 600;
+        $marcas = [];
+        try {
+            if (is_file($rateFile)) {
+                $raw = @file_get_contents($rateFile);
+                $decoded = json_decode((string)$raw, true);
+                if (is_array($decoded)) {
+                    $marcas = array_values(array_filter($decoded, fn($ts) => is_int($ts) && ($ahora - $ts) < $ventana));
+                }
+            }
+            if (count($marcas) >= 5) {
+                return [
+                    'status'  => 'error',
+                    'codigo'  => 429,
+                    'mensaje' => 'Has enviado varios reportes en pocos minutos. Intenta de nuevo más tarde.',
+                ];
+            }
+        } catch (Throwable $e) {
+            error_log('Error leyendo rate limit reportar: ' . $e->getMessage());
+        }
+
         try {
             $stmtCheck = $this->db->prepare("SELECT id, estado FROM ofertas_cierre WHERE id = ? LIMIT 1");
             $stmtCheck->execute([$id]);
@@ -412,13 +468,23 @@ class OfertaController {
             if (!$existe) {
                 return ['status' => 'error', 'codigo' => 404, 'mensaje' => 'Publicación no encontrada.'];
             }
+            if (($existe['estado'] ?? '') !== 'activa') {
+                return ['status' => 'error', 'codigo' => 409, 'mensaje' => 'Esta publicación ya no se encuentra activa para reportar.'];
+            }
 
             $stmt = $this->db->prepare("
                 UPDATE ofertas_cierre
                 SET estado = 'reportada', motivo_reporte = ?
-                WHERE id = ?
+                WHERE id = ? AND estado = 'activa'
             ");
             $stmt->execute([$motivoLimpio, $id]);
+
+            if ($stmt->rowCount() <= 0) {
+                return ['status' => 'error', 'codigo' => 409, 'mensaje' => 'Esta publicación ya fue moderada previamente.'];
+            }
+
+            $marcas[] = $ahora;
+            @file_put_contents($rateFile, json_encode($marcas), LOCK_EX);
 
             return [
                 'status'  => 'success',

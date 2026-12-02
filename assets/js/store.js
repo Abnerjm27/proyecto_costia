@@ -46,40 +46,70 @@ class StoreService {
     constructor() {
         this.CLAVE_INSUMOS = 'costia_insumos'; this.CLAVE_PRODUCTOS = 'costia_productos';
         this.CLAVE_NEGOCIO = 'costia_negocio'; this.CLAVE_CONFIG_GASTOS = 'costia_config_gastos';
-        this.CLAVE_TOAST = 'costia_toast'; this.usuario = null; this.tieneSesion = false; this.listeners = [];
+        this.CLAVE_TOAST = 'costia_toast'; this.usuario = null; this.tieneSesion = false;
+        this.csrfToken = null; this._promesaSesion = null; this.listeners = [];
+    }
+
+    _headersJson(extra = {}) {
+        const h = { 'Content-Type': 'application/json', ...extra };
+        if (this.csrfToken) h['X-CSRF-Token'] = this.csrfToken;
+        return h;
     }
 
     alActualizar(fn) { if (typeof fn === 'function') this.listeners.push(fn); }
-    notificarActualizacion() { this.listeners.forEach(fn => { try { fn(); } catch (_) {} }); }
+    notificarActualizacion() { this.listeners.forEach(fn => { try { fn(); } catch (err) { console.error('Error en suscriptor Store:', err); } }); }
 
     // ─── Verificación de Sesión y Sincronización ──────────────────
 
     async verificarSesion() {
-        try {
-            const res = await fetch('../backend/auth/session.php', { cache: 'no-store' });
-            if (!res.ok) return false;
-            const data = await res.json();
+        if (this._promesaSesion) return this._promesaSesion;
+        this._promesaSesion = (async () => {
+            try {
+                const res = await fetch('../backend/auth/session.php', { cache: 'no-store' });
+                if (!res.ok) {
+                    this.tieneSesion = false;
+                    this.usuario = null;
+                    return false;
+                }
+                const data = await res.json();
+                if (data.csrf_token) {
+                    this.csrfToken = String(data.csrf_token);
+                }
 
-            if (data.autenticado && data.usuario) {
-                this.tieneSesion = true;
-                this.usuario     = data.usuario;
-                if (data.usuario.negocio) localStorage.setItem(this.CLAVE_NEGOCIO, String(data.usuario.negocio).trim());
-                this.actualizarBadgeUI();
-                await this.sincronizarConServidor();
-                return true;
+                if (data.autenticado && data.usuario) {
+                    this.tieneSesion = true;
+                    this.usuario     = data.usuario;
+                    if (data.usuario.rol === 'admin') {
+                        try { localStorage.setItem('costia_demo_rol', 'admin'); } catch (_) {}
+                        this.actualizarBadgeUI();
+                        this.notificarActualizacion();
+                        return true;
+                    }
+                    try { localStorage.removeItem('costia_demo_rol'); } catch (_) {}
+                    if (data.usuario.negocio) {
+                        localStorage.setItem(this.CLAVE_NEGOCIO, String(data.usuario.negocio).trim());
+                    }
+                    this.actualizarBadgeUI();
+                    await this.sincronizarConServidor();
+                    return true;
+                }
+                this.tieneSesion = false;
+                this.usuario     = null;
+                return false;
+            } catch (err) {
+                console.warn('No se pudo verificar sesión backend:', err);
+                this.tieneSesion = false;
+                this.usuario     = null;
+                return false;
+            } finally {
+                this._promesaSesion = null;
             }
-            this.tieneSesion = false;
-            this.usuario     = null;
-            return false;
-        } catch (_) {
-            this.tieneSesion = false;
-            this.usuario     = null;
-            return false;
-        }
+        })();
+        return this._promesaSesion;
     }
 
     async sincronizarConServidor() {
-        if (!this.tieneSesion) return;
+        if (!this.tieneSesion || this.usuario?.rol === 'admin') return;
 
         try {
             const [resIns, resProd, resCfg] = await Promise.all([
@@ -186,56 +216,80 @@ class StoreService {
                 fechaCambio = new Date().toISOString();
             }
 
-            const insumosDespues = insumosAntes.map(i =>
-                i.id === idNum
-                    ? new Insumo({ id: idNum, nombre, unidad, precio, imagen: imagenFinal, precio_anterior: precioAnterior, fecha_cambio: fechaCambio })
-                    : i
-            );
+            let prodsActuales = null;
+            if (Math.abs(Number(insumoExistente?.precio ?? precio) - Number(precio)) >= 0.01) {
+                prodsActuales = this.cargarProductos();
+                const insumosDespues = insumosAntes.map(i =>
+                    i.id === idNum
+                        ? new Insumo({ id: idNum, nombre, unidad, precio, imagen: imagenFinal, precio_anterior: precioAnterior, fecha_cambio: fechaCambio })
+                        : i
+                );
 
-            prodsActuales.forEach(p => {
-                const precioAntes   = p.calcularPrecioVenta(insumosAntes);
-                const precioDespues = p.calcularPrecioVenta(insumosDespues);
+                prodsActuales.forEach(p => {
+                    const precioAntes   = p.calcularPrecioVenta(insumosAntes);
+                    const precioDespues = p.calcularPrecioVenta(insumosDespues);
 
-                if (p.precioVentaAnterior === null || isNaN(p.precioVentaAnterior)) {
-                    p.precioVentaAnterior = precioAntes;
-                } else if (
-                    Math.abs(precioDespues - p.precioVentaAnterior) < 0.01 &&
-                    Math.abs(precioAntes - precioDespues) >= 0.01
-                ) {
-                    // Si el cambio vuelve al valor que tenía como base sin haber confirmado el anterior,
-                    // tomamos el precio inmediatamente previo para reflejar la variación recién hecha
-                    p.precioVentaAnterior = precioAntes;
+                    if (p.precioVentaAnterior === null || isNaN(p.precioVentaAnterior)) {
+                        p.precioVentaAnterior = precioAntes;
+                    } else if (
+                        Math.abs(precioDespues - p.precioVentaAnterior) < 0.01 &&
+                        Math.abs(precioAntes - precioDespues) >= 0.01
+                    ) {
+                        p.precioVentaAnterior = precioAntes;
+                    }
+                });
+            }
+
+            if (this.tieneSesion) {
+                try {
+                    const payload = { accion: 'actualizar', id, nombre, unidad, precio };
+                    if (imagen !== undefined) payload.imagen = imagenFinal;
+                    const res = await fetch('../backend/api/insumos.php', {
+                        method: 'POST',
+                        headers: this._headersJson(),
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data.status === 'success') {
+                        if (prodsActuales) this.guardarProductosLocal(prodsActuales);
+                        const insumosActualizados = this.cargarInsumos();
+                        const idxRemoto = insumosActualizados.findIndex(i => i.id === parseInt(id));
+                        if (idxRemoto !== -1) {
+                            insumosActualizados[idxRemoto].precioAnterior = precioAnterior;
+                            insumosActualizados[idxRemoto].fechaCambio = fechaCambio;
+                            this.guardarInsumosLocal(insumosActualizados);
+                        }
+                        await this.sincronizarConServidor();
+                        return { success: true, mensaje: data.mensaje };
+                    }
+                    return { success: false, mensaje: data.mensaje || `Error al guardar en el servidor (HTTP ${res.status}).` };
+                } catch (err) {
+                    console.error('Error al guardar insumo en MySQL:', err);
+                    return { success: false, mensaje: 'No se pudo guardar el insumo en el servidor. Intenta de nuevo.' };
                 }
-            });
-            this.guardarProductosLocal(prodsActuales);
+            }
+
+            if (prodsActuales) this.guardarProductosLocal(prodsActuales);
         }
 
         if (this.tieneSesion) {
             try {
-                const payload = { accion: id ? 'actualizar' : 'crear', id, nombre, unidad, precio };
+                const payload = { accion: 'crear', id, nombre, unidad, precio };
                 if (imagen !== undefined) payload.imagen = imagenFinal;
                 const res = await fetch('../backend/api/insumos.php', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: this._headersJson(),
                     body: JSON.stringify(payload)
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (res.ok && data.status === 'success') {
-                    // Actualizar memoria local preservando la variación recién computada
-                    const insumosActualizados = this.cargarInsumos();
-                    const idxRemoto = insumosActualizados.findIndex(i => i.id === parseInt(id));
-                    if (idxRemoto !== -1) {
-                        insumosActualizados[idxRemoto].precioAnterior = precioAnterior;
-                        insumosActualizados[idxRemoto].fechaCambio = fechaCambio;
-                        this.guardarInsumosLocal(insumosActualizados);
-                    }
                     await this.sincronizarConServidor();
                     return { success: true, mensaje: data.mensaje };
-                } else {
-                    return { success: false, mensaje: data.mensaje || 'Error al guardar en el servidor.' };
                 }
+                return { success: false, mensaje: data.mensaje || `Error al guardar en el servidor (HTTP ${res.status}).` };
             } catch (err) {
-                console.warn('Fallo de red al guardar insumo en MySQL; aplicando respaldo local.', err);
+                console.error('Error al crear insumo en MySQL:', err);
+                return { success: false, mensaje: 'No se pudo crear el insumo en el servidor. Intenta de nuevo.' };
             }
         }
 
@@ -266,10 +320,12 @@ class StoreService {
     async eliminarInsumoAsync(id, forzar = false) {
         if (this.tieneSesion) {
             try {
+                const headers = this.csrfToken ? { 'X-CSRF-Token': this.csrfToken } : {};
                 const res = await fetch(`../backend/api/insumos.php?id=${id}${forzar ? '&forzar=1' : ''}`, {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    headers
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
 
                 if (data.status === 'alerta_en_uso') {
                     return {
@@ -283,11 +339,11 @@ class StoreService {
                 if (res.ok && data.status === 'success') {
                     await this.sincronizarConServidor();
                     return { success: true, mensaje: data.mensaje };
-                } else {
-                    return { success: false, mensaje: data.mensaje || 'Error al eliminar en la base de datos.' };
                 }
+                return { success: false, mensaje: data.mensaje || `Error al eliminar en la base de datos (HTTP ${res.status}).` };
             } catch (err) {
-                console.warn('Fallo de red al eliminar en MySQL; aplicando respaldo local.', err);
+                console.error('Error al eliminar insumo en MySQL:', err);
+                return { success: false, mensaje: 'No se pudo eliminar el insumo en el servidor. Intenta de nuevo.' };
             }
         }
 
@@ -357,18 +413,18 @@ class StoreService {
             try {
                 const res = await fetch('../backend/api/productos.php', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: this._headersJson(),
                     body: JSON.stringify(datosProducto)
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (res.ok && data.status === 'success') {
                     await this.sincronizarConServidor();
                     return { success: true, mensaje: data.mensaje };
-                } else {
-                    return { success: false, mensaje: data.mensaje || 'Error al guardar producto en MySQL.' };
                 }
+                return { success: false, mensaje: data.mensaje || `Error al guardar producto en MySQL (HTTP ${res.status}).` };
             } catch (err) {
-                console.warn('Fallo al guardar producto en MySQL; guardando localmente.', err);
+                console.error('Error al guardar producto en MySQL:', err);
+                return { success: false, mensaje: 'No se pudo guardar el producto en el servidor. Intenta de nuevo.' };
             }
         }
 
@@ -430,16 +486,20 @@ class StoreService {
     async eliminarProductoAsync(id) {
         if (this.tieneSesion) {
             try {
+                const headers = this.csrfToken ? { 'X-CSRF-Token': this.csrfToken } : {};
                 const res = await fetch(`../backend/api/productos.php?id=${id}`, {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    headers
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (res.ok && data.status === 'success') {
                     await this.sincronizarConServidor();
                     return { success: true, mensaje: data.mensaje };
                 }
+                return { success: false, mensaje: data.mensaje || `No se pudo eliminar el producto (HTTP ${res.status}).` };
             } catch (err) {
-                console.warn('Fallo de red al eliminar producto en MySQL; eliminando localmente.', err);
+                console.error('Error al eliminar producto en MySQL:', err);
+                return { success: false, mensaje: 'Error de conexión al eliminar el producto en el servidor.' };
             }
         }
 
@@ -459,18 +519,27 @@ class StoreService {
 
         if (this.tieneSesion) {
             try {
-                await fetch('../backend/api/productos.php', {
+                const res = await fetch('../backend/api/productos.php', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: this._headersJson(),
                     body: JSON.stringify({
                         accion: 'aceptar_alerta',
                         id,
                         precio: nuevoPrecio
                     })
                 });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || data.status !== 'success') {
+                    this.toast(data.mensaje || 'No se pudo confirmar el cambio de precio en el servidor.', 'error');
+                    return;
+                }
                 await this.sincronizarConServidor();
                 return;
-            } catch (_) {}
+            } catch (err) {
+                console.error('Error en aceptarCambioPrecioAsync:', err);
+                this.toast('Error de conexión al confirmar el cambio de precio.', 'error');
+                return;
+            }
         }
 
         prod.precioVentaAnterior = nuevoPrecio;
@@ -556,25 +625,44 @@ class StoreService {
 
     // ─── Negocio y Configuración de Gastos Fijos ──────────────────
 
-    cargarNegocio() { return localStorage.getItem(this.CLAVE_NEGOCIO) || 'Panadería El Roble'; }
+    cargarNegocio() {
+        const guardado = localStorage.getItem(this.CLAVE_NEGOCIO);
+        if (!this.tieneSesion && guardado === 'Administración Costia') {
+            localStorage.removeItem(this.CLAVE_NEGOCIO);
+            return 'Panadería El Roble';
+        }
+        return guardado || 'Panadería El Roble';
+    }
     obtenerNegocio() { return this.cargarNegocio(); }
-    guardarNegocio(nombre) {
+    guardarNegocio(nombre, opciones = { sincronizar: true }) {
         localStorage.setItem(this.CLAVE_NEGOCIO, nombre.trim());
-        this.sincronizarConfigServidor();
+        if (opciones?.sincronizar !== false) {
+            return this.sincronizarConfigServidor();
+        }
+        return Promise.resolve({ ok: true });
     }
 
     async sincronizarConfigServidor() {
-        if (!this.tieneSesion) return;
+        if (!this.tieneSesion) return { ok: true, local: true };
+        if (this.usuario?.rol === 'admin') return { ok: true, omitido: true };
         try {
-            await fetch('../backend/api/configuracion.php', {
+            const res = await fetch('../backend/api/configuracion.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: this._headersJson(),
                 body: JSON.stringify({
                     negocio: this.cargarNegocio(),
                     config_gastos: this.cargarConfigGastos()
                 })
             });
-        } catch (_) {}
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.status !== 'success') {
+                return { ok: false, mensaje: data.mensaje || `Error al guardar en el servidor (HTTP ${res.status}).` };
+            }
+            return { ok: true };
+        } catch (err) {
+            console.error('Error sincronizando configuración en MySQL:', err);
+            return { ok: false, mensaje: 'No se pudo guardar la configuración en el servidor.' };
+        }
     }
 
     cargarConfigGastos() {
@@ -598,7 +686,7 @@ class StoreService {
         return guardado ? { ...defaults, ...guardado } : defaults;
     }
 
-    guardarConfigGastos(config) {
+    guardarConfigGastos(config, opciones = { sincronizar: true }) {
         const actual = this.cargarConfigGastos() || {};
         const trab = Math.max(0, parseInt(config.numTrabajadores ?? actual.numTrabajadores ?? 1) || 0);
         const sal = Math.max(0, parseInt(config.salarioTrabajador ?? actual.salarioTrabajador ?? 1423500) || 0);
@@ -636,12 +724,17 @@ class StoreService {
         };
         localStorage.setItem(this.CLAVE_CONFIG_GASTOS, JSON.stringify(nuevo));
         this.notificarActualizacion();
-        this.sincronizarConfigServidor();
+        if (opciones?.sincronizar !== false) {
+            this.sincronizarConfigServidor();
+        }
         return nuevo;
     }
 
     abrirModalConfigGastos() {
         if (window.location.pathname.includes('configuracion.html')) {
+            if (window.configuracionCtrl && typeof window.configuracionCtrl.activarSeccion === 'function') {
+                window.configuracionCtrl.activarSeccion('costos');
+            }
             document.getElementById('seccion-gastos-fijos')?.scrollIntoView({ behavior: 'smooth' });
             return;
         }
@@ -919,15 +1012,27 @@ class StoreService {
 
     async restaurarDatosDemo() {
         if (this.tieneSesion) {
+            if (this.usuario?.rol === 'admin') {
+                this.toast('Una cuenta administradora no usa catálogo demo de negocio en MySQL.', 'info');
+                return;
+            }
             try {
-                const res = await fetch('../backend/api/demo.php', { method: 'POST' });
-                if (res.ok) {
+                const headers = this.csrfToken ? { 'X-CSRF-Token': this.csrfToken } : {};
+                const res = await fetch('../backend/api/demo.php', { method: 'POST', headers });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.status === 'success') {
                     ['CLAVE_INSUMOS', 'CLAVE_PRODUCTOS', 'CLAVE_CONFIG_GASTOS'].forEach(k => localStorage.removeItem(this[k]));
                     this.toastDiferido('Datos de demostración restaurados en MySQL');
                     window.location.reload();
                     return;
                 }
-            } catch (_) {}
+                this.toast(data.mensaje || 'No se pudieron restaurar los datos de demostración en el servidor.', 'error');
+                return;
+            } catch (err) {
+                console.error('Error restaurando demo en MySQL:', err);
+                this.toast('Error de conexión al restaurar datos en MySQL.', 'error');
+                return;
+            }
         }
         ['CLAVE_INSUMOS', 'CLAVE_PRODUCTOS', 'CLAVE_NEGOCIO', 'CLAVE_CONFIG_GASTOS'].forEach(k => localStorage.removeItem(this[k]));
         this.toastDiferido('Datos de demostración restaurados');
@@ -935,10 +1040,18 @@ class StoreService {
     }
 
     async cerrarSesion() {
-        try { await fetch('../backend/auth/logout.php', { method: 'POST' }); } catch (_) {}
+        try {
+            await fetch('../backend/auth/logout.php', { method: 'POST' });
+        } catch (err) {
+            console.warn('Error cerrando sesión en servidor:', err);
+        }
         this.tieneSesion = false;
         this.usuario     = null;
+        this.csrfToken   = null;
+        ['CLAVE_INSUMOS', 'CLAVE_PRODUCTOS', 'CLAVE_NEGOCIO', 'CLAVE_CONFIG_GASTOS'].forEach(k => localStorage.removeItem(this[k]));
         localStorage.removeItem('costia_demo_rol');
+        localStorage.removeItem('costia_admin_usuarios_demo');
+        localStorage.removeItem('costia_admin_auditoria');
         sessionStorage.clear();
         window.location.href = '../index.html';
     }
@@ -1157,7 +1270,8 @@ class StoreService {
             : (tipo === 'info'
                 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
                 : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>');
-        el.innerHTML = `<span class="toast__icono" aria-hidden="true">${icono}</span><span>${mensaje}</span>`;
+        const esc = (v) => StoreService.escapeHtml(v);
+        el.innerHTML = `<span class="toast__icono" aria-hidden="true">${icono}</span><span>${esc(mensaje)}</span>`;
         contenedor.appendChild(el);
         setTimeout(() => {
             el.classList.add('toast--saliendo');
@@ -1180,6 +1294,8 @@ class StoreService {
         tipo = 'peligro'
     } = {}) {
         return new Promise((resolve) => {
+            const esc = (v) => StoreService.escapeHtml(v);
+            const elementoPrevio = document.activeElement;
             document.getElementById('costia-confirm-modal')?.remove();
             const backdrop = document.createElement('div');
             backdrop.id = 'costia-confirm-modal';
@@ -1187,44 +1303,69 @@ class StoreService {
             backdrop.setAttribute('role', 'alertdialog');
             backdrop.setAttribute('aria-modal', 'true');
             backdrop.setAttribute('aria-labelledby', 'costia-confirm-titulo');
+            backdrop.setAttribute('aria-describedby', 'costia-confirm-desc');
 
-            const listaHTML = items.length > 0 ? `<div class="costia-confirm-lista-wrap"><span class="costia-confirm-lista-label">Recetas que lo utilizan:</span><ul class="costia-confirm-lista">${items.map(it => `<li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${it}</span></li>`).join('')}</ul></div>` : '';
-            const advertenciaHTML = advertencia ? `<div class="costia-confirm-aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>${advertencia}</span></div>` : '';
+            const listaHTML = items.length > 0 ? `<div class="costia-confirm-lista-wrap"><span class="costia-confirm-lista-label">Recetas que lo utilizan:</span><ul class="costia-confirm-lista">${items.map(it => `<li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${esc(it)}</span></li>`).join('')}</ul></div>` : '';
+            const advertenciaHTML = advertencia ? `<div class="costia-confirm-aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>${esc(advertencia)}</span></div>` : '';
             const iconoSVG = tipo === 'alerta'
-                ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>'
-                : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+                ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>'
+                : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
 
             backdrop.innerHTML = `
                 <div class="costia-confirm-card ${tipo === 'alerta' ? 'costia-confirm-card--alerta' : ''}">
                     <div class="costia-confirm-icono-wrap ${tipo === 'alerta' ? 'costia-confirm-icono-wrap--alerta' : ''}">${iconoSVG}</div>
-                    <span class="costia-confirm-badge">${badge}</span>
-                    <h2 id="costia-confirm-titulo" class="costia-confirm-titulo">${titulo}</h2>
-                    <p class="costia-confirm-subtitulo">${subtitulo}</p>
+                    <span class="costia-confirm-badge">${esc(badge)}</span>
+                    <h2 id="costia-confirm-titulo" class="costia-confirm-titulo">${esc(titulo)}</h2>
+                    <p id="costia-confirm-desc" class="costia-confirm-subtitulo">${esc(subtitulo)}</p>
                     ${listaHTML}${advertenciaHTML}
                     <div class="costia-confirm-acciones">
-                        <button type="button" class="btn-confirm-cancelar" id="btn-conf-modal-cancelar">${btnCancelarTexto}</button>
-                        <button type="button" class="btn-confirm-destructivo" id="btn-conf-modal-ok">${btnConfirmarTexto}</button>
+                        <button type="button" class="btn-confirm-cancelar" id="btn-conf-modal-cancelar">${esc(btnCancelarTexto)}</button>
+                        <button type="button" class="btn-confirm-destructivo" id="btn-conf-modal-ok">${esc(btnConfirmarTexto)}</button>
                     </div>
                 </div>`;
 
             document.body.appendChild(backdrop);
             requestAnimationFrame(() => { backdrop.classList.add('activo'); document.getElementById('btn-conf-modal-cancelar')?.focus(); });
 
+            const manejarTeclado = (e) => {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cerrar(false);
+                    return;
+                }
+                if (e.key === 'Tab') {
+                    const enfocables = Array.from(backdrop.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'));
+                    if (enfocables.length === 0) return;
+                    const primero = enfocables[0];
+                    const ultimo = enfocables[enfocables.length - 1];
+                    if (e.shiftKey && document.activeElement === primero) {
+                        e.preventDefault();
+                        ultimo.focus();
+                    } else if (!e.shiftKey && document.activeElement === ultimo) {
+                        e.preventDefault();
+                        primero.focus();
+                    } else if (!backdrop.contains(document.activeElement)) {
+                        e.preventDefault();
+                        primero.focus();
+                    }
+                }
+            };
+
             const cerrar = (resultado) => {
+                document.removeEventListener('keydown', manejarTeclado);
                 backdrop.classList.remove('activo');
-                setTimeout(() => { backdrop.remove(); resolve(resultado); }, 220);
+                setTimeout(() => {
+                    backdrop.remove();
+                    if (elementoPrevio && elementoPrevio.isConnected && typeof elementoPrevio.focus === 'function') {
+                        elementoPrevio.focus();
+                    }
+                    resolve(resultado);
+                }, 220);
             };
 
             document.getElementById('btn-conf-modal-ok')?.addEventListener('click', () => cerrar(true));
             document.getElementById('btn-conf-modal-cancelar')?.addEventListener('click', () => cerrar(false));
             backdrop.addEventListener('click', (e) => { if (e.target === backdrop) cerrar(false); });
-
-            const manejarTeclado = (e) => {
-                if (e.key === 'Escape') {
-                    document.removeEventListener('keydown', manejarTeclado);
-                    cerrar(false);
-                }
-            };
             document.addEventListener('keydown', manejarTeclado);
         });
     }
@@ -1245,7 +1386,10 @@ class StoreService {
             const enPaginas = window.location.pathname.includes('/paginas/') || window.location.pathname.endsWith('.html');
             const destino = enPaginas ? 'configuracion.html' : 'paginas/configuracion.html';
             if (window.location.pathname.includes('configuracion.html')) {
-                document.getElementById('seccion-identidad')?.scrollIntoView({ behavior: 'smooth' });
+                if (window.configuracionCtrl && typeof window.configuracionCtrl.activarSeccion === 'function') {
+                    window.configuracionCtrl.activarSeccion('perfil');
+                }
+                document.getElementById('panel-cfg-perfil')?.scrollIntoView({ behavior: 'smooth' });
             } else {
                 window.location.href = destino;
             }
@@ -1261,6 +1405,9 @@ document.addEventListener('click', (e) => {
     const enPaginas = window.location.pathname.includes('/paginas/') || window.location.pathname.endsWith('.html');
     const destino = enPaginas ? 'configuracion.html#seccion-gastos-fijos' : 'paginas/configuracion.html#seccion-gastos-fijos';
     if (window.location.pathname.includes('configuracion.html')) {
+        if (window.configuracionCtrl && typeof window.configuracionCtrl.activarSeccion === 'function') {
+            window.configuracionCtrl.activarSeccion('costos');
+        }
         document.getElementById('seccion-gastos-fijos')?.scrollIntoView({ behavior: 'smooth' });
     } else {
         window.location.href = destino;

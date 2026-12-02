@@ -5,7 +5,7 @@
  * Exclusiones: No cachea llamadas al directorio /backend/ (APIs dinámicas y autenticación).
  */
 
-const CACHE_NAME = 'costia-pwa-v3';
+const CACHE_NAME = 'costia-pwa-v4';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -20,17 +20,22 @@ const ASSETS_TO_CACHE = [
   '/paginas/login.html',
   '/paginas/registro.html',
   '/assets/css/base.css',
+  '/assets/css/terminal-theme.css',
+  '/assets/css/app-shell.css',
   '/assets/css/app.css',
   '/assets/css/productos.css',
   '/assets/css/insumos.css',
   '/assets/css/crear-producto.css',
+  '/assets/css/configuracion.css',
   '/assets/css/auth.css',
   '/assets/css/presentacion.css',
   '/assets/js/models.js',
   '/assets/js/store.js',
+  '/assets/js/app-shell.js',
   '/assets/js/productos.js',
   '/assets/js/insumos.js',
   '/assets/js/crear-producto.js',
+  '/assets/js/configuracion.js',
   '/assets/js/login.js',
   '/assets/js/registro.js',
   '/assets/js/presentacion.js',

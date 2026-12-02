@@ -32,15 +32,29 @@ if (!Session::esAdmin()) {
 try {
     $controller = new AdminController();
 } catch (Throwable $e) {
+    error_log('Error instanciando AdminController: ' . $e->getMessage());
     http_response_code(503);
     echo json_encode([
         'status'  => 'error',
-        'mensaje' => 'Base de datos temporalmente no disponible. Operando en modo local.',
+        'mensaje' => 'Base de datos temporalmente no disponible.',
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-if (!$controller->verificarAdminActivo($usuarioId)) {
+try {
+    $adminActivo = $controller->verificarAdminActivo($usuarioId);
+} catch (Throwable $e) {
+    error_log('Error verificando admin activo: ' . $e->getMessage());
+    http_response_code(503);
+    echo json_encode([
+        'status'  => 'error',
+        'mensaje' => 'No se pudieron verificar los permisos administrativos en la base de datos.',
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if (!$adminActivo) {
+    Session::destruir();
     http_response_code(403);
     echo json_encode([
         'status'  => 'error',
@@ -67,10 +81,32 @@ if ($metodo === 'GET') {
 }
 
 if ($metodo === 'POST') {
-    $inputRaw  = file_get_contents('php://input');
-    $inputJson = json_decode($inputRaw, true);
-    $data      = array_merge($_POST, is_array($inputJson) ? $inputJson : []);
-    $accion    = (string)($data['accion'] ?? '');
+    $csrfHeader = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    if (!Session::validarCsrf($csrfHeader)) {
+        http_response_code(403);
+        echo json_encode([
+            'status'  => 'error',
+            'mensaje' => 'Token de seguridad CSRF inválido o expirado. Recarga la página.',
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $inputRaw = file_get_contents('php://input');
+    $inputJson = [];
+    if ($inputRaw !== '' && $inputRaw !== false) {
+        $inputJson = json_decode($inputRaw, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($inputJson)) {
+            http_response_code(400);
+            echo json_encode([
+                'status'  => 'error',
+                'mensaje' => 'Cuerpo JSON malformado.',
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
+
+    $data   = $inputJson;
+    $accion = (string)($data['accion'] ?? '');
 
     if ($accion === 'reactivar_oferta') {
         $res = $controller->reactivarOferta($usuarioId, (int)($data['oferta_id'] ?? $data['id'] ?? 0));

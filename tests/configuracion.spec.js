@@ -105,4 +105,34 @@ test.describe('Costia — Estación Maestro–Detalle de Configuración y Advert
         await expect(page.locator('#cfg-nav-costos')).toHaveClass(/activo/);
     });
 
+    test('en móvil (< 860px) usa menú vertical Drill-Down y botón Todas las secciones para volver', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/paginas/configuracion.html');
+        await page.waitForLoadState('networkidle');
+
+        // Vista inicial móvil: lista de 5 secciones visible, detalle oculto
+        await expect(page.locator('.config-nav')).toBeVisible();
+        await expect(page.locator('.config-nav__item')).toHaveCount(5);
+        await expect(page.locator('#panel-cfg-perfil')).toBeHidden();
+
+        // Entrar a Costos fijos y prorrateo (debe mover el foco al botón Volver)
+        await page.click('#cfg-nav-costos');
+        await expect(page.locator('.config-nav')).toBeHidden();
+        await expect(page.locator('#panel-cfg-costos')).toBeVisible();
+        await expect(page.locator('#btn-cfg-movil-volver')).toBeVisible();
+        await expect(page.locator('#btn-cfg-movil-volver')).toBeFocused();
+
+        // Volver a la lista de secciones (debe devolver el foco al ítem activo)
+        await page.click('#btn-cfg-movil-volver');
+        await expect(page.locator('.config-nav')).toBeVisible();
+        await expect(page.locator('#panel-cfg-costos')).toBeHidden();
+        await expect(page.locator('#cfg-nav-costos')).toBeFocused();
+
+        // Enlace profundo entra directo al detalle con botón Volver visible
+        await page.goto('/paginas/configuracion.html#seccion-gastos-fijos');
+        await page.waitForLoadState('networkidle');
+        await expect(page.locator('#panel-cfg-costos')).toBeVisible();
+        await expect(page.locator('#btn-cfg-movil-volver')).toBeVisible();
+    });
+
 });

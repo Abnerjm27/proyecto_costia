@@ -16,12 +16,15 @@ class Session {
             header('X-Frame-Options: SAMEORIGIN');
             header('X-Content-Type-Options: nosniff');
             header('Referrer-Policy: strict-origin-when-cross-origin');
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         }
 
         if (session_status() === PHP_SESSION_NONE) {
             if (!headers_sent()) {
+                @ini_set('session.use_strict_mode', '1');
                 $esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                    || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
+                    || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+                    || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
 
                 session_set_cookie_params([
                     'lifetime' => 86400 * 7, // 7 días
@@ -33,6 +36,29 @@ class Session {
             }
             session_start();
         }
+
+        if (empty($_SESSION['csrf_token'])) {
+            try {
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+            } catch (Throwable $e) {
+                error_log('Error generando CSRF token: ' . $e->getMessage());
+            }
+        }
+    }
+
+    public static function csrfToken(): string {
+        if (session_status() === PHP_SESSION_NONE) {
+            self::iniciar();
+        }
+        return (string)($_SESSION['csrf_token'] ?? '');
+    }
+
+    public static function validarCsrf(?string $token): bool {
+        $esperado = self::csrfToken();
+        if ($esperado === '' || !is_string($token) || $token === '') {
+            return false;
+        }
+        return hash_equals($esperado, $token);
     }
 
     /**

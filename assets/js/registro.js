@@ -52,8 +52,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 localStorage.removeItem('costia_insumos');
                 localStorage.removeItem('costia_productos');
+                localStorage.removeItem('costia_config_gastos');
+                localStorage.removeItem('costia_demo_rol');
                 if (data.usuario && data.usuario.negocio && window.Store) {
-                    Store.guardarNegocio(data.usuario.negocio);
+                    Store.guardarNegocio(data.usuario.negocio, { sincronizar: false });
                 }
                 if (window.Store) {
                     Store.toastDiferido(`¡Bienvenido a Costia, ${data.usuario.negocio}!`);

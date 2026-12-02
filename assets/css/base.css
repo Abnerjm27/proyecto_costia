@@ -1,6 +1,7 @@
 ﻿:root {
     --verde-esmeralda: #0F6A4A;
     --verde-esmeralda-claro: #14805B;
+    --focus-ring: #0F6A4A;
     --verde-pino: #0D241C;
     --verde-pino-profundo: #081812;
     --fondo-claro: #F6F2EA;
@@ -87,9 +88,21 @@ textarea {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
-    outline: 2px solid var(--verde-esmeralda);
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--focus-ring, var(--verde-esmeralda));
     outline-offset: 2px;
+    scroll-margin-top: 76px;
+}
+
+@media (max-width: 899px) {
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+        scroll-margin-top: 120px;
+    }
 }
 
 .btn-primario,

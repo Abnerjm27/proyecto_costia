@@ -44,8 +44,27 @@ class ConfiguracionController {
         this.recalcularEnVivo();
         this.marcarCambiosSinGuardar(false);
 
-        const seccionInicial = this.resolverSeccionDesdeHash(window.location.hash);
-        this.activarSeccion(seccionInicial, { actualizarHash: false });
+        if (window.Store && typeof window.Store.alActualizar === 'function') {
+            window.Store.alActualizar(() => {
+                if (!this.hayCambiosSinGuardar) {
+                    this.cargarDatos();
+                    this.recalcularEnVivo();
+                }
+            });
+        }
+
+        const hashLimpio = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+        const tieneHashExplicito = Boolean(hashLimpio && SECCIONES_HASH[hashLimpio]);
+        const seccionInicial = tieneHashExplicito ? SECCIONES_HASH[hashLimpio] : 'perfil';
+        this.activarSeccion(seccionInicial, {
+            actualizarHash: false,
+            entrarDetalleMovil: tieneHashExplicito,
+            moverFocoMovil: false,
+        });
+    }
+
+    esMovil() {
+        return window.matchMedia('(max-width: 859px)').matches;
     }
 
     resolverSeccionDesdeHash(hashTexto) {
@@ -53,7 +72,7 @@ class ConfiguracionController {
         return SECCIONES_HASH[limpio] || 'perfil';
     }
 
-    activarSeccion(clave, opciones = { actualizarHash: true }) {
+    activarSeccion(clave, opciones = { actualizarHash: true, entrarDetalleMovil: true, moverFocoMovil: true }) {
         const destino = SECCIONES_HASH[String(clave || '').toLowerCase()] || 'perfil';
         this.seccionActiva = destino;
 
@@ -68,11 +87,43 @@ class ConfiguracionController {
             panel.hidden = panel.dataset.configPanel !== destino;
         });
 
+        const shell = document.getElementById('config-shell');
+        if (shell) {
+            const mostrarDetalleMovil = opciones.entrarDetalleMovil !== false;
+            shell.classList.toggle('config-shell--movil-detalle', mostrarDetalleMovil);
+            if (mostrarDetalleMovil && this.esMovil()) {
+                if (opciones.actualizarHash !== false) {
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                }
+                if (opciones.moverFocoMovil !== false) {
+                    requestAnimationFrame(() => {
+                        document.getElementById('btn-cfg-movil-volver')?.focus();
+                    });
+                }
+            }
+        }
+
         if (opciones.actualizarHash !== false && window.history?.replaceState) {
             const nuevoHash = `#${destino}`;
             if (window.location.hash !== nuevoHash) {
                 window.history.replaceState(null, '', nuevoHash);
             }
+        }
+    }
+
+    volverAlMenuMovil() {
+        const shell = document.getElementById('config-shell');
+        if (shell) {
+            shell.classList.remove('config-shell--movil-detalle');
+        }
+        if (window.location.hash && window.history?.replaceState) {
+            window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        }
+        if (this.esMovil()) {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+            requestAnimationFrame(() => {
+                document.querySelector(`[data-config-section="${this.seccionActiva}"]`)?.focus();
+            });
         }
     }
 
@@ -230,14 +281,25 @@ class ConfiguracionController {
                     e.preventDefault();
                     const siguiente = navItems[destinoIdx];
                     siguiente.focus();
-                    this.activarSeccion(siguiente.dataset.configSection);
+                    if (!this.esMovil()) {
+                        this.activarSeccion(siguiente.dataset.configSection);
+                    }
                 }
             });
         });
 
+        document.getElementById('btn-cfg-movil-volver')?.addEventListener('click', () => {
+            this.volverAlMenuMovil();
+        });
+
         window.addEventListener('hashchange', () => {
+            const hashLimpio = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+            if (!hashLimpio) {
+                if (this.esMovil()) this.volverAlMenuMovil();
+                return;
+            }
             const seccion = this.resolverSeccionDesdeHash(window.location.hash);
-            this.activarSeccion(seccion, { actualizarHash: false });
+            this.activarSeccion(seccion, { actualizarHash: false, entrarDetalleMovil: true });
         });
 
         // Radios de espacio
@@ -370,13 +432,15 @@ class ConfiguracionController {
         });
     }
 
-    guardarConfiguracion() {
+    async guardarConfiguracion() {
         const store = window.Store;
         if (!store) return;
 
         const inputNombre = document.getElementById('cfg-negocio-nombre');
         const nuevoNombre = inputNombre?.value.trim() || 'Mi Negocio';
-        store.guardarNegocio(nuevoNombre);
+        if (typeof store.guardarNegocio === 'function') {
+            store.guardarNegocio(nuevoNombre, { sincronizar: false });
+        }
 
         const radCasa = document.getElementById('cfg-radio-casa');
         const esCasa = radCasa ? radCasa.checked : false;
@@ -410,7 +474,19 @@ class ConfiguracionController {
         };
 
         if (typeof store.guardarConfigGastos === 'function') {
-            store.guardarConfigGastos(payload);
+            store.guardarConfigGastos(payload, { sincronizar: false });
+        }
+
+        if (store.tieneSesion && store.usuario?.rol !== 'admin' && typeof store.sincronizarConfigServidor === 'function') {
+            const btnGuardar = document.getElementById('btn-guardar-todo-config');
+            if (btnGuardar) btnGuardar.disabled = true;
+            const resSync = await store.sincronizarConfigServidor();
+            if (btnGuardar) btnGuardar.disabled = false;
+            if (!resSync.ok) {
+                store.toast(resSync.mensaje || 'No se pudo guardar la configuración en el servidor.', 'error');
+                this.recalcularEnVivo();
+                return;
+            }
         }
 
         this.marcarCambiosSinGuardar(false);
@@ -455,16 +531,19 @@ class ConfiguracionController {
 
         if (btn) btn.disabled = true;
         try {
+            const headers = window.Store && typeof window.Store._headersJson === 'function'
+                ? window.Store._headersJson()
+                : { 'Content-Type': 'application/json' };
             const res = await fetch('../backend/api/cambiar-password.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers,
                 body: JSON.stringify({
                     password_actual: actual,
                     password_nueva: nueva,
                     password_confirmar: confirmar,
                 }),
             });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
 
             if (res.ok && data.status === 'success') {
                 if (inputActual) inputActual.value = '';

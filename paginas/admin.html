@@ -8,12 +8,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/base.css?v=35">
-    <link rel="stylesheet" href="../assets/css/terminal-theme.css?v=32">
-    <link rel="stylesheet" href="../assets/css/app-shell.css?v=36">
+    <link rel="stylesheet" href="../assets/css/base.css?v=36">
+    <link rel="stylesheet" href="../assets/css/terminal-theme.css?v=33">
+    <link rel="stylesheet" href="../assets/css/app-shell.css?v=37">
     <link rel="stylesheet" href="../assets/css/app.css?v=34">
     <link rel="stylesheet" href="../assets/css/productos.css?v=33">
-    <link rel="stylesheet" href="../assets/css/admin.css?v=4">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=5">
     <link rel="icon" href="../assets/img/costia-icon-green.png">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#071F17">
@@ -60,21 +60,21 @@
         </header>
 
         <main class="terminal-main-stage" id="contenido-principal">
-            <!-- VISTA DE ACCESO RESTRINGIDO (solo si está autenticado como negocio no-admin) -->
+            <!-- VISTA DE ACCESO RESTRINGIDO (cuando no hay sesión Administrador) -->
             <section class="admin-acceso-denegado" id="admin-acceso-denegado" role="alert" hidden>
                 <div class="admin-acceso-denegado__icono" aria-hidden="true">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 </div>
                 <h1>Acceso exclusivo para administración</h1>
-                <p>Tu sesión actual pertenece a una cuenta de negocio. Por seguridad, solo el rol Administrador puede revisar reportes de vitrina y gestionar el estado de cuentas.</p>
+                <p>Esta sección es exclusiva para el rol Administrador. Inicia sesión con una cuenta administradora para revisar reportes de vitrina y gestionar cuentas.</p>
                 <div class="admin-acceso-denegado__acciones">
-                    <a href="dashboard.html" class="btn-primario">Volver a mi Inicio</a>
-                    <a href="vitrina.html" class="btn-secundario">Ir a la Vitrina Pública</a>
+                    <a href="login.html" class="btn-primario">Iniciar sesión como admin</a>
+                    <a href="dashboard.html" class="btn-secundario">Volver a mi Inicio</a>
                 </div>
             </section>
 
             <!-- WORKSPACE DE MODERACIÓN -->
-            <section class="admin-workspace" id="admin-workspace" aria-label="Panel de moderación de plataforma">
+            <section class="admin-workspace" id="admin-workspace" aria-label="Panel de moderación de plataforma" hidden>
                 <div class="contenido__encabezado">
                     <div>
                         <h1 class="contenido__titulo">Panel de Moderación</h1>
@@ -137,10 +137,10 @@
                         <span>Reportes y Vitrina</span>
                         <span class="admin-tab__badge" id="badge-tab-reportes" hidden>0</span>
                     </button>
-                    <button type="button" class="admin-tab" id="tab-admin-usuarios" data-admin-tab="usuarios" role="tab" aria-selected="false" aria-controls="panel-admin-usuarios">
+                    <button type="button" class="admin-tab" id="tab-admin-usuarios" data-admin-tab="usuarios" role="tab" aria-selected="false" aria-controls="panel-admin-usuarios" tabindex="-1">
                         <span>Negocios y Cuentas</span>
                     </button>
-                    <button type="button" class="admin-tab" id="tab-admin-auditoria" data-admin-tab="auditoria" role="tab" aria-selected="false" aria-controls="panel-admin-auditoria">
+                    <button type="button" class="admin-tab" id="tab-admin-auditoria" data-admin-tab="auditoria" role="tab" aria-selected="false" aria-controls="panel-admin-auditoria" tabindex="-1">
                         <span>Métricas y Auditoría</span>
                     </button>
                 </div>
@@ -229,9 +229,9 @@
 </div>
 
 <script src="../assets/js/models.js?v=32"></script>
-<script src="../assets/js/store.js?v=33"></script>
+<script src="../assets/js/store.js?v=35"></script>
 <script src="../assets/js/theme.js?v=32"></script>
-<script src="../assets/js/app-shell.js?v=35"></script>
-<script src="../assets/js/admin.js?v=1"></script>
+<script src="../assets/js/app-shell.js?v=37"></script>
+<script src="../assets/js/admin.js?v=3"></script>
 </body>
 </html>
