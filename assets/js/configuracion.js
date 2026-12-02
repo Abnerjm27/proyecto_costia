@@ -1,10 +1,40 @@
 /**
- * CONFIGURACION.JS — Controlador de la Estación de Configuración Integral Costia
- * Administra identidad, gastos fijos, nómina de empleados y políticas de pricing.
+ * CONFIGURACION.JS — Controlador Maestro–Detalle de Mi Negocio (Costia)
+ * Administra navegación por secciones, identidad, gastos fijos, nómina,
+ * políticas de precios, seguridad y portabilidad de datos.
  */
+
+const SECCIONES_HASH = {
+    perfil: 'perfil',
+    costos: 'costos',
+    'costos-fijos': 'costos',
+    'seccion-gastos-fijos': 'costos',
+    precios: 'precios',
+    'seccion-precios': 'precios',
+    seguridad: 'seguridad',
+    'seccion-seguridad-cuenta': 'seguridad',
+    datos: 'datos',
+    respaldo: 'datos',
+};
+
+const INPUTS_PARAMETROS = [
+    'cfg-negocio-nombre',
+    'cfg-select-categoria',
+    'cfg-input-arriendo',
+    'cfg-input-recibos',
+    'cfg-input-trabajadores',
+    'cfg-input-salario',
+    'cfg-input-lotes-mes',
+    'cfg-select-margen-default',
+    'cfg-select-multi-default',
+    'cfg-input-delivery-pct',
+    'cfg-check-impoconsumo',
+];
 
 class ConfiguracionController {
     constructor() {
+        this.seccionActiva = 'perfil';
+        this.hayCambiosSinGuardar = false;
         this.init();
     }
 
@@ -12,6 +42,46 @@ class ConfiguracionController {
         this.cargarDatos();
         this.enlazarEventos();
         this.recalcularEnVivo();
+        this.marcarCambiosSinGuardar(false);
+
+        const seccionInicial = this.resolverSeccionDesdeHash(window.location.hash);
+        this.activarSeccion(seccionInicial, { actualizarHash: false });
+    }
+
+    resolverSeccionDesdeHash(hashTexto) {
+        const limpio = String(hashTexto || '').replace(/^#/, '').trim().toLowerCase();
+        return SECCIONES_HASH[limpio] || 'perfil';
+    }
+
+    activarSeccion(clave, opciones = { actualizarHash: true }) {
+        const destino = SECCIONES_HASH[String(clave || '').toLowerCase()] || 'perfil';
+        this.seccionActiva = destino;
+
+        document.querySelectorAll('[data-config-section]').forEach((btn) => {
+            const esActiva = btn.dataset.configSection === destino;
+            btn.classList.toggle('activo', esActiva);
+            btn.setAttribute('aria-selected', esActiva ? 'true' : 'false');
+            btn.setAttribute('tabindex', esActiva ? '0' : '-1');
+        });
+
+        document.querySelectorAll('[data-config-panel]').forEach((panel) => {
+            panel.hidden = panel.dataset.configPanel !== destino;
+        });
+
+        if (opciones.actualizarHash !== false && window.history?.replaceState) {
+            const nuevoHash = `#${destino}`;
+            if (window.location.hash !== nuevoHash) {
+                window.history.replaceState(null, '', nuevoHash);
+            }
+        }
+    }
+
+    marcarCambiosSinGuardar(sucio) {
+        this.hayCambiosSinGuardar = Boolean(sucio);
+        const badge = document.getElementById('cfg-unsaved-badge');
+        if (badge) {
+            badge.hidden = !this.hayCambiosSinGuardar;
+        }
     }
 
     cargarDatos() {
@@ -38,10 +108,10 @@ class ConfiguracionController {
         }
 
         const inpArriendo = document.getElementById('cfg-input-arriendo');
-        if (inpArriendo) inpArriendo.value = cfg.arriendoMensual !== null ? cfg.arriendoMensual : (esCasa ? 0 : 1200000);
+        if (inpArriendo) inpArriendo.value = cfg.arriendoMensual !== null && cfg.arriendoMensual !== undefined ? cfg.arriendoMensual : (esCasa ? 0 : 1200000);
 
         const inpRecibos = document.getElementById('cfg-input-recibos');
-        if (inpRecibos) inpRecibos.value = cfg.recibosMensuales !== null ? cfg.recibosMensuales : 180000;
+        if (inpRecibos) inpRecibos.value = cfg.recibosMensuales !== null && cfg.recibosMensuales !== undefined ? cfg.recibosMensuales : 180000;
 
         const inpTrab = document.getElementById('cfg-input-trabajadores');
         if (inpTrab) inpTrab.value = cfg.numTrabajadores !== undefined ? cfg.numTrabajadores : 1;
@@ -77,7 +147,7 @@ class ConfiguracionController {
 
     sincronizarPresetsLotes() {
         const lotesActual = String(parseInt(document.getElementById('cfg-input-lotes-mes')?.value, 10) || 100);
-        document.querySelectorAll('[data-lotes-preset]').forEach(btn => {
+        document.querySelectorAll('[data-lotes-preset]').forEach((btn) => {
             btn.classList.toggle('activo', btn.dataset.lotesPreset === lotesActual);
         });
     }
@@ -94,20 +164,22 @@ class ConfiguracionController {
         }
 
         if (wrapArriendo) {
-            wrapArriendo.style.opacity = esCasa ? '0.45' : '1';
-            wrapArriendo.style.pointerEvents = esCasa ? 'none' : 'auto';
+            wrapArriendo.classList.toggle('config-field--deshabilitado', esCasa);
         }
-        if (esCasa && inpArriendo) {
-            inpArriendo.value = 0;
-        } else if (!esCasa && inpArriendo && Number(inpArriendo.value) === 0) {
-            inpArriendo.value = 1200000;
+        if (inpArriendo) {
+            inpArriendo.disabled = esCasa;
+            if (esCasa) {
+                inpArriendo.value = 0;
+            } else if (Number(inpArriendo.value) === 0) {
+                inpArriendo.value = 1200000;
+            }
         }
         this.recalcularEnVivo();
     }
 
     recalcularEnVivo() {
         const store = window.Store;
-        const fmt = store && store.fmt ? store.fmt.bind(store) : (v => `$${v.toLocaleString('es-CO')}`);
+        const fmt = store && store.fmt ? store.fmt.bind(store) : ((v) => `$${v.toLocaleString('es-CO')}`);
 
         const radCasa = document.getElementById('cfg-radio-casa');
         const esCasa = radCasa ? radCasa.checked : false;
@@ -135,46 +207,142 @@ class ConfiguracionController {
     }
 
     enlazarEventos() {
-        // Radios de espacio
-        document.getElementById('cfg-radio-casa')?.addEventListener('change', () => this.actualizarModoEspacio(true));
-        document.getElementById('cfg-radio-local')?.addEventListener('change', () => this.actualizarModoEspacio(false));
+        // Navegación Maestro–Detalle (clic + teclado WAI-ARIA Tabs)
+        const navItems = Array.from(document.querySelectorAll('[data-config-section]'));
+        navItems.forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                this.activarSeccion(btn.dataset.configSection);
+            });
 
-        // Inputs reactivos
-        const ids = ['cfg-input-arriendo', 'cfg-input-recibos', 'cfg-input-trabajadores', 'cfg-input-salario', 'cfg-input-lotes-mes'];
-        ids.forEach(id => {
+            btn.addEventListener('keydown', (e) => {
+                let destinoIdx = null;
+                if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                    destinoIdx = (idx + 1) % navItems.length;
+                } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                    destinoIdx = (idx - 1 + navItems.length) % navItems.length;
+                } else if (e.key === 'Home') {
+                    destinoIdx = 0;
+                } else if (e.key === 'End') {
+                    destinoIdx = navItems.length - 1;
+                }
+
+                if (destinoIdx !== null) {
+                    e.preventDefault();
+                    const siguiente = navItems[destinoIdx];
+                    siguiente.focus();
+                    this.activarSeccion(siguiente.dataset.configSection);
+                }
+            });
+        });
+
+        window.addEventListener('hashchange', () => {
+            const seccion = this.resolverSeccionDesdeHash(window.location.hash);
+            this.activarSeccion(seccion, { actualizarHash: false });
+        });
+
+        // Radios de espacio
+        document.getElementById('cfg-radio-casa')?.addEventListener('change', () => {
+            this.actualizarModoEspacio(true);
+            this.marcarCambiosSinGuardar(true);
+        });
+        document.getElementById('cfg-radio-local')?.addEventListener('change', () => {
+            this.actualizarModoEspacio(false);
+            this.marcarCambiosSinGuardar(true);
+        });
+
+        // Inputs de parámetros (reactividad + indicador de cambios sin guardar)
+        const idsRecalculo = new Set([
+            'cfg-input-arriendo',
+            'cfg-input-recibos',
+            'cfg-input-trabajadores',
+            'cfg-input-salario',
+            'cfg-input-lotes-mes',
+        ]);
+
+        INPUTS_PARAMETROS.forEach((id) => {
             const el = document.getElementById(id);
-            if (el) {
-                el.addEventListener('input', () => {
+            if (!el) return;
+
+            const manejarCambio = () => {
+                this.marcarCambiosSinGuardar(true);
+                if (idsRecalculo.has(id)) {
                     this.recalcularEnVivo();
-                    if (id === 'cfg-input-lotes-mes') this.sincronizarPresetsLotes();
-                });
-                el.addEventListener('change', () => {
-                    this.recalcularEnVivo();
-                    if (id === 'cfg-input-lotes-mes') this.sincronizarPresetsLotes();
-                });
-            }
+                }
+                if (id === 'cfg-input-lotes-mes') {
+                    this.sincronizarPresetsLotes();
+                }
+            };
+
+            el.addEventListener('input', manejarCambio);
+            el.addEventListener('change', manejarCambio);
         });
 
         // Presets rápidos de lotes al mes
-        document.querySelectorAll('[data-lotes-preset]').forEach(btn => {
+        document.querySelectorAll('[data-lotes-preset]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const val = parseInt(btn.dataset.lotesPreset, 10) || 100;
                 const inpLotes = document.getElementById('cfg-input-lotes-mes');
                 if (inpLotes) inpLotes.value = val;
                 this.recalcularEnVivo();
                 this.sincronizarPresetsLotes();
+                this.marcarCambiosSinGuardar(true);
             });
         });
 
         // Guardar cambios
-        const btnGuardar = document.getElementById('btn-guardar-todo-config');
-        btnGuardar?.addEventListener('click', () => this.guardarConfiguracion());
+        document.getElementById('btn-guardar-todo-config')?.addEventListener('click', () => this.guardarConfiguracion());
 
         // Descargar copia de seguridad JSON
         document.getElementById('btn-cfg-descargar-json')?.addEventListener('click', () => {
             if (window.Store && typeof window.Store.descargarCopiaSeguridadJSON === 'function') {
                 window.Store.descargarCopiaSeguridadJSON();
             }
+        });
+
+        // Importar copia de seguridad JSON
+        const btnImportar = document.getElementById('btn-cfg-importar-json');
+        const inputImportar = document.getElementById('input-cfg-importar-json');
+        btnImportar?.addEventListener('click', () => {
+            inputImportar?.click();
+        });
+        inputImportar?.addEventListener('change', async (e) => {
+            const archivo = e.target.files?.[0];
+            e.target.value = '';
+            if (!archivo || !window.Store) return;
+
+            try {
+                const texto = await archivo.text();
+                const ok = typeof window.Store.confirmar === 'function'
+                    ? await window.Store.confirmar({
+                        badge: 'Portabilidad de datos',
+                        titulo: '¿Restaurar datos desde este respaldo JSON?',
+                        subtitulo: `Archivo seleccionado: ${archivo.name}. Se actualizarán tus insumos, recetas y gastos fijos locales.`,
+                        btnConfirmarTexto: 'Importar respaldo',
+                        btnCancelarTexto: 'Cancelar',
+                        tipo: 'alerta',
+                    })
+                    : true;
+
+                if (!ok) return;
+
+                const resultado = window.Store.importarCopiaSeguridadJSON(texto);
+                if (resultado.ok) {
+                    this.cargarDatos();
+                    this.recalcularEnVivo();
+                    this.marcarCambiosSinGuardar(false);
+                    window.Store.toast(resultado.mensaje, 'exito');
+                } else {
+                    window.Store.toast(resultado.mensaje || 'Archivo JSON inválido.', 'error');
+                }
+            } catch (_) {
+                window.Store.toast('No se pudo leer el archivo seleccionado.', 'error');
+            }
+        });
+
+        // Cambio de contraseña
+        document.getElementById('form-cambiar-password')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await this.procesarCambioPassword();
         });
 
         // Restaurar demo con advertencia bonita
@@ -193,7 +361,7 @@ class ConfiguracionController {
                     badge: 'Sesión',
                     btnConfirmarTexto: 'Cerrar sesión',
                     btnCancelarTexto: 'Permanecer aquí',
-                    tipo: 'alerta'
+                    tipo: 'alerta',
                 });
                 if (salir && typeof window.Store.cerrarSesion === 'function') {
                     window.Store.cerrarSesion();
@@ -238,15 +406,82 @@ class ConfiguracionController {
             margenDefault: margenDef,
             modeloComercial: multiDef,
             comisionDeliveryPct,
-            incluirImpoconsumo
+            incluirImpoconsumo,
         };
 
         if (typeof store.guardarConfigGastos === 'function') {
             store.guardarConfigGastos(payload);
         }
 
+        this.marcarCambiosSinGuardar(false);
         store.toast(`Configuración guardada para "${nuevoNombre}". Cuotas y gastos actualizados.`);
         this.recalcularEnVivo();
+    }
+
+    async procesarCambioPassword() {
+        const inputActual = document.getElementById('cfg-pwd-actual');
+        const inputNueva = document.getElementById('cfg-pwd-nueva');
+        const inputConfirmar = document.getElementById('cfg-pwd-confirmar');
+        const feedback = document.getElementById('cfg-pwd-feedback');
+        const btn = document.getElementById('btn-cfg-cambiar-password');
+
+        const actual = (inputActual?.value || '').trim();
+        const nueva = (inputNueva?.value || '').trim();
+        const confirmar = (inputConfirmar?.value || '').trim();
+
+        const mostrarFeedback = (mensaje, tipo) => {
+            if (!feedback) return;
+            feedback.textContent = mensaje;
+            feedback.className = `cfg-pwd-feedback cfg-pwd-feedback--${tipo === 'ok' ? 'ok' : 'error'}`;
+            feedback.hidden = false;
+        };
+
+        if (!actual || !nueva || !confirmar) {
+            mostrarFeedback('Completa todos los campos de contraseña.', 'error');
+            return;
+        }
+        if (nueva.length < 8) {
+            mostrarFeedback('La nueva contraseña debe tener al menos 8 caracteres.', 'error');
+            return;
+        }
+        if (nueva !== confirmar) {
+            mostrarFeedback('La nueva contraseña y su confirmación no coinciden.', 'error');
+            return;
+        }
+        if (nueva === actual) {
+            mostrarFeedback('La nueva contraseña debe ser diferente a la actual.', 'error');
+            return;
+        }
+
+        if (btn) btn.disabled = true;
+        try {
+            const res = await fetch('../backend/api/cambiar-password.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    password_actual: actual,
+                    password_nueva: nueva,
+                    password_confirmar: confirmar,
+                }),
+            });
+            const data = await res.json();
+
+            if (res.ok && data.status === 'success') {
+                if (inputActual) inputActual.value = '';
+                if (inputNueva) inputNueva.value = '';
+                if (inputConfirmar) inputConfirmar.value = '';
+                mostrarFeedback(data.mensaje || 'Contraseña actualizada correctamente.', 'ok');
+                window.Store?.toast(data.mensaje || 'Contraseña actualizada.', 'exito');
+            } else if (res.status === 401 && (!window.Store || !window.Store.tieneSesion)) {
+                mostrarFeedback('Inicia sesión con tu cuenta registrada para actualizar la contraseña en el servidor.', 'error');
+            } else {
+                mostrarFeedback(data.mensaje || 'No se pudo actualizar la contraseña.', 'error');
+            }
+        } catch (_) {
+            mostrarFeedback('Sin conexión al servidor local. Inicia Apache y MySQL para cambiar tu contraseña.', 'error');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
     }
 }
 

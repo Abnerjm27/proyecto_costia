@@ -13,6 +13,22 @@ class AuthController {
 
     public function __construct() {
         $this->db = Database::getConnection();
+        $this->asegurarEsquemaUsuarios();
+    }
+
+    private function asegurarEsquemaUsuarios(): void {
+        try {
+            $stmtRol = $this->db->query("SHOW COLUMNS FROM usuarios LIKE 'rol'");
+            if ($stmtRol && !$stmtRol->fetch()) {
+                $this->db->exec("ALTER TABLE usuarios ADD COLUMN rol ENUM('negocio', 'admin') NOT NULL DEFAULT 'negocio' AFTER password");
+            }
+            $stmtEstado = $this->db->query("SHOW COLUMNS FROM usuarios LIKE 'estado'");
+            if ($stmtEstado && !$stmtEstado->fetch()) {
+                $this->db->exec("ALTER TABLE usuarios ADD COLUMN estado ENUM('activo', 'suspendido') NOT NULL DEFAULT 'activo' AFTER rol");
+            }
+        } catch (Throwable $e) {
+            // Ignorar si no hay permisos DDL o ya existen las columnas
+        }
     }
 
     /**
@@ -176,7 +192,7 @@ class AuthController {
         }
 
         try {
-            $stmt = $this->db->prepare("SELECT id, negocio, email, password FROM usuarios WHERE email = ?");
+            $stmt = $this->db->prepare("SELECT id, negocio, email, password, rol, estado FROM usuarios WHERE email = ?");
             $stmt->execute([$email]);
             $fila = $stmt->fetch();
 
@@ -189,7 +205,9 @@ class AuthController {
                 ];
             }
 
-            $usuario = new Usuario($fila['negocio'], $fila['email'], $fila['password'], (int)$fila['id']);
+            $rol = $fila['rol'] ?? 'negocio';
+            $estado = $fila['estado'] ?? 'activo';
+            $usuario = new Usuario($fila['negocio'], $fila['email'], $fila['password'], (int)$fila['id'], $rol, $estado);
 
             if (!$usuario->verificarPassword($password)) {
                 self::registrarIntentoFallido($ip);
@@ -197,6 +215,14 @@ class AuthController {
                     'status'  => 'error',
                     'codigo'  => 401,
                     'mensaje' => 'Correo electrónico o contraseña incorrectos.'
+                ];
+            }
+
+            if ($usuario->getEstado() === 'suspendido') {
+                return [
+                    'status'  => 'error',
+                    'codigo'  => 403,
+                    'mensaje' => 'Tu cuenta fue suspendida por moderación. Contacta a soporte@costia.com si necesitas revisión.'
                 ];
             }
 
@@ -212,6 +238,8 @@ class AuthController {
             $_SESSION['usuario_id'] = $usuario->getId();
             $_SESSION['negocio']    = $usuario->getNegocio();
             $_SESSION['email']      = $usuario->getEmail();
+            $_SESSION['rol']        = $usuario->getRol();
+            $_SESSION['estado']     = $usuario->getEstado();
 
             return [
                 'status'  => 'success',
@@ -334,6 +362,8 @@ class AuthController {
             $_SESSION['usuario_id'] = $nuevoId;
             $_SESSION['negocio']    = $usuario->getNegocio();
             $_SESSION['email']      = $usuario->getEmail();
+            $_SESSION['rol']        = 'negocio';
+            $_SESSION['estado']     = 'activo';
 
             return [
                 'status'  => 'success',
@@ -342,7 +372,9 @@ class AuthController {
                 'usuario' => [
                     'id'      => $nuevoId,
                     'negocio' => $usuario->getNegocio(),
-                    'email'   => $usuario->getEmail()
+                    'email'   => $usuario->getEmail(),
+                    'rol'     => 'negocio',
+                    'estado'  => 'activo',
                 ]
             ];
 
@@ -455,5 +487,72 @@ class AuthController {
         $stmtItem->execute([$p7, $insumoIds[4], 200, 'g']);
         $stmtItem->execute([$p7, $insumoIds[5], 3,   'unidad']);
         $stmtItem->execute([$p7, $insumoIds[1], 120, 'g']);
+    }
+
+    /**
+     * Cambia la contraseña del usuario autenticado verificando su contraseña actual.
+     */
+    public function cambiarPassword(int $usuarioId, string $passwordActual, string $passwordNueva): array {
+        $passwordActual = trim($passwordActual);
+        $passwordNueva  = trim($passwordNueva);
+
+        if ($usuarioId <= 0 || $passwordActual === '' || $passwordNueva === '') {
+            return [
+                'status'  => 'error',
+                'codigo'  => 400,
+                'mensaje' => 'Completa la contraseña actual y la nueva contraseña.',
+            ];
+        }
+
+        if (strlen($passwordNueva) < 8) {
+            return [
+                'status'  => 'error',
+                'codigo'  => 400,
+                'mensaje' => 'La nueva contraseña debe tener al menos 8 caracteres.',
+            ];
+        }
+
+        if ($passwordNueva === $passwordActual) {
+            return [
+                'status'  => 'error',
+                'codigo'  => 400,
+                'mensaje' => 'La nueva contraseña debe ser distinta a la actual.',
+            ];
+        }
+
+        try {
+            $stmt = $this->db->prepare("SELECT id, password FROM usuarios WHERE id = ?");
+            $stmt->execute([$usuarioId]);
+            $fila = $stmt->fetch();
+
+            if (!$fila || !password_verify($passwordActual, $fila['password'])) {
+                return [
+                    'status'  => 'error',
+                    'codigo'  => 401,
+                    'mensaje' => 'La contraseña actual no es correcta.',
+                ];
+            }
+
+            $nuevoHash = password_hash($passwordNueva, PASSWORD_BCRYPT);
+            $stmtUpd = $this->db->prepare("UPDATE usuarios SET password = ? WHERE id = ?");
+            $stmtUpd->execute([$nuevoHash, $usuarioId]);
+
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true);
+            }
+
+            return [
+                'status'  => 'success',
+                'codigo'  => 200,
+                'mensaje' => 'Contraseña actualizada correctamente.',
+            ];
+        } catch (PDOException $e) {
+            error_log("Error PDO en cambiarPassword: " . $e->getMessage());
+            return [
+                'status'  => 'error',
+                'codigo'  => 500,
+                'mensaje' => 'No se pudo actualizar la contraseña en el servidor.',
+            ];
+        }
     }
 }

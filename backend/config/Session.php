@@ -57,5 +57,13 @@ class Session {
         }
         session_destroy();
     }
+
+    public static function usuarioId(): ?int {
+        return !empty($_SESSION['usuario_id']) ? (int)$_SESSION['usuario_id'] : null;
+    }
+
+    public static function esAdmin(): bool {
+        return !empty($_SESSION['usuario_id']) && ($_SESSION['rol'] ?? 'negocio') === 'admin';
+    }
 }
 

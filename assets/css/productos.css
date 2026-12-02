@@ -287,13 +287,15 @@
     width: 24px;
     height: 24px;
     background: transparent;
+    border: none;
+    box-shadow: none;
     border-radius: 0;
     flex-shrink: 0;
 }
 
-.kpi-card__icono--verde { background: transparent; color: #0F6A4A; }
-.kpi-card__icono--pino { background: transparent; color: #0D241C; }
-.kpi-card__icono--ambar { background: transparent; color: #A35018; }
+.kpi-card__icono--verde { background: transparent; border: none; color: #0F6A4A; }
+.kpi-card__icono--pino { background: transparent; border: none; color: #0D241C; }
+.kpi-card__icono--ambar { background: transparent; border: none; color: #A35018; }
 
 .kpi-card__info {
     display: flex;
@@ -1520,6 +1522,7 @@ html[data-theme="dark"] .inicio-kpis-grid, body.dark-mode .inicio-kpis-grid { ba
 html[data-theme="dark"] .kpi-card, body.dark-mode .kpi-card { background: transparent !important; border-color: rgba(246, 242, 234, 0.08) !important; box-shadow: none !important; }
 html[data-theme="dark"] .kpi-card__etiqueta, body.dark-mode .kpi-card__etiqueta { color: #B8B3A6 !important; }
 html[data-theme="dark"] .kpi-card__valor, body.dark-mode .kpi-card__valor { color: #F4F0E6 !important; font-family: var(--font-texto, 'Source Sans 3', sans-serif) !important; }
+html[data-theme="dark"] .kpi-card__icono, body.dark-mode .kpi-card__icono { background: transparent !important; border: none !important; box-shadow: none !important; }
 html[data-theme="dark"] .kpi-card__icono--pino, body.dark-mode .kpi-card__icono--pino { color: #F4F0E6 !important; }
 html[data-theme="dark"] .kpi-card__icono--verde, body.dark-mode .kpi-card__icono--verde { color: #2BB67E !important; }
 html[data-theme="dark"] .kpi-card__icono--ambar, body.dark-mode .kpi-card__icono--ambar { color: #E08E4B !important; }

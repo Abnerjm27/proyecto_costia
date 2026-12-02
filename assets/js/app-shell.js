@@ -58,6 +58,14 @@ class AppShell {
         }
     ];
 
+    static ADMIN_NAV_ITEM = {
+        key: 'admin',
+        href: 'admin.html',
+        id: 'link-sidebar-admin',
+        label: 'Moderación',
+        icon: '<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+    };
+
     static PREFETCHED_URLS = new Set();
 
     constructor() {
@@ -69,22 +77,42 @@ class AppShell {
         this.btnCloseSidebar = document.getElementById('btn-sidebar-close') ||
             document.getElementById('btn-cerrar-sidebar') ||
             document.querySelector('[data-sidebar-close="true"]');
+        this._eventosGlobalesVinculados = false;
+        this._adminVisibleEnRender = false;
     }
 
     static iniciar() {
         const instancia = new AppShell();
+        window.appShell = instancia;
         instancia.renderizarShellUnificado();
         instancia.vincularEventos();
         instancia.actualizarBadgeAlzas();
 
         if (typeof Store !== 'undefined' && typeof Store.alActualizar === 'function') {
-            Store.alActualizar(() => instancia.actualizarBadgeAlzas());
+            Store.alActualizar(() => {
+                if (instancia.esAdminVisible() !== instancia._adminVisibleEnRender) {
+                    instancia.renderizarShellUnificado();
+                    instancia.vincularEventos();
+                }
+                instancia.actualizarBadgeAlzas();
+            });
         }
         return instancia;
     }
 
+    esAdminVisible() {
+        if (this.obtenerPaginaActual() === 'admin') return true;
+        if (typeof Store !== 'undefined' && Store.usuario && Store.usuario.rol === 'admin') return true;
+        try {
+            return localStorage.getItem('costia_demo_rol') === 'admin';
+        } catch (_) {
+            return false;
+        }
+    }
+
     obtenerPaginaActual() {
         const path = (window.location.pathname || '').toLowerCase();
+        if (path.includes('admin.html')) return 'admin';
         if (path.includes('insumos.html')) return 'insumos';
         if (path.includes('productos.html')) return 'productos';
         if (path.includes('crear-producto.html')) return 'crear-producto';
@@ -98,12 +126,17 @@ class AppShell {
     renderizarShellUnificado() {
         if (!this.sidebar) return;
         const paginaActual = this.obtenerPaginaActual();
+        this._adminVisibleEnRender = this.esAdminVisible();
 
         document.querySelectorAll('.costia-mobile-brand').forEach(brand => {
             brand.setAttribute('href', 'dashboard.html');
         });
 
-        const navLinksHTML = AppShell.NAV_ITEMS.map(item => {
+        const navItems = this._adminVisibleEnRender
+            ? [...AppShell.NAV_ITEMS, AppShell.ADMIN_NAV_ITEM]
+            : AppShell.NAV_ITEMS;
+
+        const navLinksHTML = navItems.map(item => {
             const esActivo = item.key === paginaActual;
             const idAttr = item.id ? ` id="${item.id}"` : '';
             const currentAttr = esActivo ? ' aria-current="page"' : '';
@@ -202,10 +235,30 @@ class AppShell {
     vincularEventos() {
         if (!this.sidebar) return;
 
-        if (this.btnMobileToggle) {
-            this.btnMobileToggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.abrirDrawer();
+        if (!this._eventosGlobalesVinculados) {
+            this._eventosGlobalesVinculados = true;
+
+            if (this.btnMobileToggle) {
+                this.btnMobileToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.abrirDrawer();
+                });
+            }
+
+            if (this.backdrop) {
+                this.backdrop.addEventListener('click', () => {
+                    this.cerrarDrawer();
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    this.cerrarDrawer();
+                }
+            });
+
+            window.addEventListener('pageshow', () => {
+                this.limpiarEsqueletoNavegacion();
             });
         }
 
@@ -215,18 +268,6 @@ class AppShell {
                 this.cerrarDrawer();
             });
         }
-
-        if (this.backdrop) {
-            this.backdrop.addEventListener('click', () => {
-                this.cerrarDrawer();
-            });
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                this.cerrarDrawer();
-            }
-        });
 
         this.sidebar.querySelectorAll('.sidebar-item-link').forEach(link => {
             const href = link.getAttribute('href');
@@ -261,10 +302,6 @@ class AppShell {
                 link.addEventListener('focusin', prefetchDestino, { passive: true });
                 link.addEventListener('touchstart', prefetchDestino, { passive: true });
             }
-        });
-
-        window.addEventListener('pageshow', () => {
-            this.limpiarEsqueletoNavegacion();
         });
 
         const linkAsesor = document.getElementById('link-sidebar-asesor');
@@ -309,7 +346,7 @@ class AppShell {
 
     obtenerVarianteSkeleton(href) {
         const ruta = (href || '').toLowerCase();
-        if (ruta.includes('dashboard.html') || ruta.includes('equilibrio.html')) return 'dashboard';
+        if (ruta.includes('dashboard.html') || ruta.includes('equilibrio.html') || ruta.includes('admin.html')) return 'dashboard';
         if (ruta.includes('insumos.html') || ruta.includes('productos.html')) return 'grid';
         if (ruta.includes('crear-producto.html')) return 'wizard';
         return 'split';

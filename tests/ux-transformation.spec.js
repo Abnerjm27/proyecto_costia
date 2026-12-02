@@ -116,12 +116,12 @@ test.describe('Costia — Validación integral de transformación UI/UX', () => 
             expect(cBox.x).toBeLessThan(80);
         }
 
-        // Vista interna: sin tooltip-fab-asesor y #btn-fab-asesor integrado en topbar
+        // Vista interna: sin tooltip-fab-asesor ni FAB flotante tapando formularios, y topbar visible
         await page.goto('/paginas/crear-producto.html');
         await page.waitForLoadState('networkidle');
         await expect(page.locator('#tooltip-fab-asesor')).toHaveCount(0);
-        const fabInTopbar = page.locator('.topbar-status-bar #btn-fab-asesor');
-        await expect(fabInTopbar).toBeVisible();
+        await expect(page.locator('#btn-fab-asesor')).toHaveCount(0);
+        await expect(page.locator('.topbar-status-bar')).toBeVisible();
     });
 
     test('insumos KPI "Insumo más costoso" normaliza precios por unidad (/kg o /l)', async ({ page }) => {

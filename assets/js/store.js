@@ -938,6 +938,7 @@ class StoreService {
         try { await fetch('../backend/auth/logout.php', { method: 'POST' }); } catch (_) {}
         this.tieneSesion = false;
         this.usuario     = null;
+        localStorage.removeItem('costia_demo_rol');
         sessionStorage.clear();
         window.location.href = '../index.html';
     }
@@ -972,6 +973,74 @@ class StoreService {
         } catch (e) {
             console.error('Error al generar copia de seguridad JSON:', e);
             this.toast('Error al descargar copia de seguridad.', 'error');
+        }
+    }
+
+    /**
+     * Restaura un archivo .json exportado previamente por descargarCopiaSeguridadJSON().
+     * Valida estructura mínima, sanitiza registros y actualiza almacenamiento local.
+     */
+    importarCopiaSeguridadJSON(textoJson) {
+        try {
+            const parsed = JSON.parse(String(textoJson || ''));
+            if (!parsed || typeof parsed !== 'object') {
+                return { ok: false, mensaje: 'El archivo JSON no tiene una estructura válida.' };
+            }
+
+            const tieneInsumos = Array.isArray(parsed.insumos);
+            const tieneProductos = Array.isArray(parsed.productos);
+            if (!tieneInsumos && !tieneProductos) {
+                return { ok: false, mensaje: 'El archivo no contiene listas de insumos ni productos de Costia.' };
+            }
+
+            let insumosCount = 0;
+            let productosCount = 0;
+
+            if (typeof parsed.negocio === 'string' && parsed.negocio.trim() !== '') {
+                this.guardarNegocio(parsed.negocio.trim().slice(0, 80));
+            }
+
+            if (parsed.gastos_fijos && typeof parsed.gastos_fijos === 'object') {
+                localStorage.setItem(this.CLAVE_CONFIG_GASTOS, JSON.stringify(parsed.gastos_fijos));
+            }
+
+            if (tieneInsumos) {
+                const insumosValidos = parsed.insumos
+                    .filter((i) => i && typeof i === 'object' && String(i.nombre || '').trim() !== '')
+                    .map((i, idx) => new Insumo({
+                        id: Number(i.id) || (idx + 1),
+                        nombre: String(i.nombre).trim().slice(0, 150),
+                        unidad: String(i.unidad || 'g').trim().slice(0, 30),
+                        precio: Math.max(0, Number(i.precio) || 0),
+                        precio_anterior: i.precio_anterior !== undefined && i.precio_anterior !== null ? Number(i.precio_anterior) : null,
+                        fecha_cambio: i.fecha_cambio || null,
+                        imagen: typeof i.imagen === 'string' ? i.imagen : null,
+                    }));
+                this.guardarInsumosLocal(insumosValidos);
+                insumosCount = insumosValidos.length;
+            }
+
+            if (tieneProductos) {
+                const productosValidos = parsed.productos
+                    .filter((p) => p && typeof p === 'object' && String(p.nombre || '').trim() !== '')
+                    .map((p, idx) => new Producto({
+                        ...p,
+                        id: Number(p.id) || (idx + 1),
+                        nombre: String(p.nombre).trim().slice(0, 150),
+                    }));
+                this.guardarProductosLocal(productosValidos);
+                productosCount = productosValidos.length;
+            }
+
+            this.notificarActualizacion();
+            return {
+                ok: true,
+                insumosCount,
+                productosCount,
+                mensaje: `Respaldo importado (${insumosCount} insumos y ${productosCount} recetas).`,
+            };
+        } catch (e) {
+            return { ok: false, mensaje: 'No se pudo leer el archivo JSON. Verifica que no esté dañado.' };
         }
     }
 

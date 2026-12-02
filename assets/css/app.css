@@ -2102,4 +2102,38 @@ body.dark-mode .pricing-advanced-label,
     color: #9CA69F;
 }
 
+/* Respaldo defensivo de KPI cards en modo oscuro */
+body.dark-mode .kpi-card,
+[data-theme="dark"] .kpi-card {
+    background: #11201A;
+    border-color: rgba(246, 242, 234, 0.12);
+}
+
+body.dark-mode .kpi-card--alerta,
+[data-theme="dark"] .kpi-card--alerta {
+    background: #1E1414;
+    border-color: rgba(239, 68, 68, 0.35);
+}
+
+body.dark-mode .kpi-card__icono--verde,
+[data-theme="dark"] .kpi-card__icono--verde {
+    background: rgba(43, 182, 126, 0.14);
+    border-color: rgba(43, 182, 126, 0.28);
+    color: #2BB67E;
+}
+
+body.dark-mode .kpi-card__icono--ambar,
+[data-theme="dark"] .kpi-card__icono--ambar {
+    background: rgba(224, 142, 75, 0.14);
+    border-color: rgba(224, 142, 75, 0.28);
+    color: #E08E4B;
+}
+
+body.dark-mode .kpi-card__icono--pino,
+[data-theme="dark"] .kpi-card__icono--pino {
+    background: rgba(246, 242, 234, 0.08);
+    border-color: rgba(246, 242, 234, 0.16);
+    color: #F4F0E6;
+}
+
 

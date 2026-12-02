@@ -10,6 +10,8 @@ class Insumo {
     private string $nombre;
     private string $unidad;
     private float $precio;
+    private ?float $precioAnterior;
+    private ?string $fechaCambio;
     private ?string $imagen;
 
     public function __construct(
@@ -18,14 +20,18 @@ class Insumo {
         float $precio,
         int $usuarioId = 0,
         ?int $id = null,
-        ?string $imagen = null
+        ?string $imagen = null,
+        ?float $precioAnterior = null,
+        ?string $fechaCambio = null
     ) {
-        $this->id        = $id;
-        $this->usuarioId = $usuarioId;
-        $this->nombre    = trim($nombre);
-        $this->unidad    = trim($unidad);
-        $this->precio    = max(0.0, $precio);
-        $this->imagen    = $imagen;
+        $this->id             = $id;
+        $this->usuarioId      = $usuarioId;
+        $this->nombre         = trim($nombre);
+        $this->unidad         = trim($unidad);
+        $this->precio         = max(0.0, $precio);
+        $this->precioAnterior = $precioAnterior;
+        $this->fechaCambio    = $fechaCambio;
+        $this->imagen         = $imagen;
     }
 
     public function getId(): ?int {
@@ -64,6 +70,22 @@ class Insumo {
         $this->precio = max(0.0, $precio);
     }
 
+    public function getPrecioAnterior(): ?float {
+        return $this->precioAnterior;
+    }
+
+    public function setPrecioAnterior(?float $precioAnterior): void {
+        $this->precioAnterior = $precioAnterior;
+    }
+
+    public function getFechaCambio(): ?string {
+        return $this->fechaCambio;
+    }
+
+    public function setFechaCambio(?string $fechaCambio): void {
+        $this->fechaCambio = $fechaCambio;
+    }
+
     public function getImagen(): ?string {
         return $this->imagen;
     }
@@ -74,12 +96,14 @@ class Insumo {
 
     public function toArray(): array {
         return [
-            'id'         => $this->id,
-            'usuario_id' => $this->usuarioId,
-            'nombre'     => $this->nombre,
-            'unidad'     => $this->unidad,
-            'precio'     => $this->precio,
-            'imagen'     => $this->imagen,
+            'id'              => $this->id,
+            'usuario_id'      => $this->usuarioId,
+            'nombre'          => $this->nombre,
+            'unidad'          => $this->unidad,
+            'precio'          => $this->precio,
+            'precio_anterior' => $this->precioAnterior,
+            'fecha_cambio'    => $this->fechaCambio,
+            'imagen'          => $this->imagen,
         ];
     }
 }

@@ -15,6 +15,8 @@ if (!empty($_SESSION['usuario_id'])) {
             'id'      => (int)$_SESSION['usuario_id'],
             'negocio' => $_SESSION['negocio'] ?? 'Mi Negocio',
             'email'   => $_SESSION['email'] ?? '',
+            'rol'     => $_SESSION['rol'] ?? 'negocio',
+            'estado'  => $_SESSION['estado'] ?? 'activo',
         ]
     ]);
 } else {

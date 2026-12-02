@@ -13,6 +13,7 @@ class InsumoController {
     public function __construct() {
         $this->db = Database::getConnection();
         $this->asegurarColumnaImagen();
+        $this->asegurarColumnasHistorial();
     }
 
     private function asegurarColumnaImagen(): void {
@@ -23,6 +24,21 @@ class InsumoController {
             }
         } catch (Throwable $e) {
             // Ignorar si no hay permisos de DDL o ya existe
+        }
+    }
+
+    private function asegurarColumnasHistorial(): void {
+        try {
+            $stmtPrev = $this->db->query("SHOW COLUMNS FROM insumos LIKE 'precio_anterior'");
+            if ($stmtPrev && !$stmtPrev->fetch()) {
+                $this->db->exec("ALTER TABLE insumos ADD COLUMN precio_anterior DECIMAL(12, 2) NULL DEFAULT NULL AFTER precio");
+            }
+            $stmtFecha = $this->db->query("SHOW COLUMNS FROM insumos LIKE 'fecha_cambio'");
+            if ($stmtFecha && !$stmtFecha->fetch()) {
+                $this->db->exec("ALTER TABLE insumos ADD COLUMN fecha_cambio DATETIME NULL DEFAULT NULL AFTER precio_anterior");
+            }
+        } catch (Throwable $e) {
+            // Ignorar si no hay permisos de DDL o ya existen
         }
     }
 
@@ -53,6 +69,8 @@ class InsumoController {
                     i.nombre,
                     i.unidad,
                     i.precio,
+                    MAX(i.precio_anterior) AS precio_anterior,
+                    MAX(i.fecha_cambio) AS fecha_cambio,
                     MAX(i.imagen) AS imagen,
                     COUNT(DISTINCT r.producto_id) AS total_recetas,
                     GROUP_CONCAT(DISTINCT p.nombre ORDER BY p.nombre SEPARATOR ', ') AS productos_usados
@@ -75,6 +93,8 @@ class InsumoController {
                     'nombre'           => $row['nombre'],
                     'unidad'           => $row['unidad'],
                     'precio'           => (float)$row['precio'],
+                    'precio_anterior'  => isset($row['precio_anterior']) && $row['precio_anterior'] !== null ? (float)$row['precio_anterior'] : null,
+                    'fecha_cambio'     => $row['fecha_cambio'] ?? null,
                     'imagen'           => $row['imagen'] ?? null,
                     'total_recetas'    => (int)$row['total_recetas'],
                     'productos_usados' => $row['productos_usados'] ? explode(', ', $row['productos_usados']) : [],
@@ -162,7 +182,7 @@ class InsumoController {
 
         try {
             // Verificar existencia y propiedad
-            $stmtCheck = $this->db->prepare("SELECT id, imagen FROM insumos WHERE id = ? AND usuario_id = ?");
+            $stmtCheck = $this->db->prepare("SELECT id, precio, precio_anterior, fecha_cambio, imagen FROM insumos WHERE id = ? AND usuario_id = ?");
             $stmtCheck->execute([$id, $usuarioId]);
             $actual = $stmtCheck->fetch();
             if (!$actual) {
@@ -173,26 +193,38 @@ class InsumoController {
                 ];
             }
 
+            $precioAnterior = isset($actual['precio_anterior']) && $actual['precio_anterior'] !== null
+                ? (float)$actual['precio_anterior']
+                : null;
+            $fechaCambio = $actual['fecha_cambio'] ?? null;
+
+            if (abs((float)$actual['precio'] - $precio) > 0.001) {
+                $precioAnterior = (float)$actual['precio'];
+                $fechaCambio = date('Y-m-d H:i:s');
+            }
+
             $imagenFinal = $actualizarImagen ? $this->sanitizarImagen($imagen) : ($actual['imagen'] ?? null);
 
             $stmt = $this->db->prepare("
                 UPDATE insumos
-                SET nombre = ?, unidad = ?, precio = ?, imagen = ?
+                SET nombre = ?, unidad = ?, precio = ?, precio_anterior = ?, fecha_cambio = ?, imagen = ?
                 WHERE id = ? AND usuario_id = ?
             ");
-            $stmt->execute([$nombre, $unidad, $precio, $imagenFinal, $id, $usuarioId]);
+            $stmt->execute([$nombre, $unidad, $precio, $precioAnterior, $fechaCambio, $imagenFinal, $id, $usuarioId]);
 
             return [
                 'status'  => 'success',
                 'codigo'  => 200,
                 'mensaje' => 'Insumo actualizado exitosamente.',
                 'insumo'  => [
-                    'id'         => $id,
-                    'usuario_id' => $usuarioId,
-                    'nombre'     => $nombre,
-                    'unidad'     => $unidad,
-                    'precio'     => $precio,
-                    'imagen'     => $imagenFinal,
+                    'id'              => $id,
+                    'usuario_id'      => $usuarioId,
+                    'nombre'          => $nombre,
+                    'unidad'          => $unidad,
+                    'precio'          => $precio,
+                    'precio_anterior' => $precioAnterior,
+                    'fecha_cambio'    => $fechaCambio,
+                    'imagen'          => $imagenFinal,
                 ],
             ];
 

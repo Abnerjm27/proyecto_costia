@@ -9,12 +9,23 @@ class Usuario {
     private string $negocio;
     private string $email;
     private string $password;
+    private string $rol;
+    private string $estado;
 
-    public function __construct(string $negocio, string $email, string $password = '', ?int $id = null) {
+    public function __construct(
+        string $negocio,
+        string $email,
+        string $password = '',
+        ?int $id = null,
+        string $rol = 'negocio',
+        string $estado = 'activo'
+    ) {
         $this->id       = $id;
         $this->negocio  = trim($negocio);
         $this->email    = trim($email);
         $this->password = $password;
+        $this->rol      = $rol === 'admin' ? 'admin' : 'negocio';
+        $this->estado   = $estado === 'suspendido' ? 'suspendido' : 'activo';
     }
 
     // Getters y Setters
@@ -46,6 +57,22 @@ class Usuario {
         $this->password = $password;
     }
 
+    public function getRol(): string {
+        return $this->rol;
+    }
+
+    public function setRol(string $rol): void {
+        $this->rol = $rol === 'admin' ? 'admin' : 'negocio';
+    }
+
+    public function getEstado(): string {
+        return $this->estado;
+    }
+
+    public function setEstado(string $estado): void {
+        $this->estado = $estado === 'suspendido' ? 'suspendido' : 'activo';
+    }
+
     // Métodos de negocio y seguridad
     public function hashearPassword(): void {
         $this->password = password_hash($this->password, PASSWORD_BCRYPT);
@@ -60,6 +87,8 @@ class Usuario {
             'id'      => $this->id,
             'negocio' => $this->negocio,
             'email'   => $this->email,
+            'rol'     => $this->rol,
+            'estado'  => $this->estado,
         ];
     }
 }

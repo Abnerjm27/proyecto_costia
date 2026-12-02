@@ -11,8 +11,8 @@
     <link rel="stylesheet" href="../assets/css/base.css?v=35">
     <link rel="stylesheet" href="../assets/css/terminal-theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/app-shell.css?v=36">
-    <link rel="stylesheet" href="../assets/css/app.css?v=33">
-    <link rel="stylesheet" href="../assets/css/configuracion.css?v=35">
+    <link rel="stylesheet" href="../assets/css/app.css?v=34">
+    <link rel="stylesheet" href="../assets/css/configuracion.css?v=37">
     <link rel="icon" href="../assets/img/costia-icon-green.png">
     <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#071F17">
@@ -61,283 +61,356 @@
                 <div class="contenido__encabezado">
                     <div>
                         <h1 class="contenido__titulo">Configuración del Negocio</h1>
-                        <p class="contenido__subtitulo">Espacio integral para administrar identidad, gastos fijos, nómina de empleados y capacidad operativa.</p>
+                        <p class="contenido__subtitulo">Administra la identidad del taller, tus costos fijos, precios sugeridos y seguridad desde secciones ordenadas.</p>
                     </div>
                     <div class="config-header-actions">
-                        <button type="button" class="btn-secundario" id="btn-cfg-descargar-json">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                            <span>Descargar Respaldo</span>
-                        </button>
+                        <span id="cfg-unsaved-badge" class="config-unsaved-badge" role="status" aria-live="polite" hidden>Cambios sin guardar</span>
                         <button type="button" class="btn-primario" id="btn-guardar-todo-config">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                            <span>Guardar todos los cambios</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            <span>Guardar cambios</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="config-workspace-grid">
+                <!-- ARQUITECTURA MAESTRO-DETALLE -->
+                <div class="config-shell">
 
-                    <!-- TARJETA 1: IDENTIDAD DEL NEGOCIO -->
-                    <section class="config-card" aria-label="Identidad comercial">
-                        <div class="config-card__header">
-                            <div class="config-card__icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                            </div>
-                            <div class="config-card__title-box">
-                                <h2>Identidad del Negocio</h2>
-                                <p>Información visible en tus fichas técnicas, catálogo y reportes</p>
-                            </div>
-                        </div>
+                    <!-- MENÚ LATERAL DE SECCIONES -->
+                    <nav class="config-nav" role="tablist" aria-label="Secciones de configuración" aria-orientation="vertical">
+                        <button type="button" class="config-nav__item activo" id="cfg-nav-perfil" data-config-section="perfil" role="tab" aria-selected="true" aria-controls="panel-cfg-perfil">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            <span>Perfil del negocio</span>
+                        </button>
 
-                        <div class="config-fields-group">
-                            <div class="config-field">
-                                <label for="cfg-negocio-nombre">Nombre comercial de tu negocio</label>
-                                <input type="text" id="cfg-negocio-nombre" class="config-input" maxlength="45" placeholder="Ej: Panadería El Roble">
-                                <span class="config-field-hint">Aparece en el membrete de impresión y en el encabezado general.</span>
+                        <button type="button" class="config-nav__item" id="cfg-nav-costos" data-config-section="costos" role="tab" aria-selected="false" aria-controls="panel-cfg-costos" tabindex="-1">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                            <span>Costos fijos y prorrateo</span>
+                        </button>
+
+                        <button type="button" class="config-nav__item" id="cfg-nav-precios" data-config-section="precios" role="tab" aria-selected="false" aria-controls="panel-cfg-precios" tabindex="-1">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="18"/></svg>
+                            <span>Precios e impuestos</span>
+                        </button>
+
+                        <button type="button" class="config-nav__item" id="cfg-nav-seguridad" data-config-section="seguridad" role="tab" aria-selected="false" aria-controls="panel-cfg-seguridad" tabindex="-1">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span>Seguridad y sesión</span>
+                        </button>
+
+                        <button type="button" class="config-nav__item" id="cfg-nav-datos" data-config-section="datos" role="tab" aria-selected="false" aria-controls="panel-cfg-datos" tabindex="-1">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                            <span>Respaldo y datos</span>
+                        </button>
+                    </nav>
+
+                    <!-- LIENZO DE DETALLE -->
+                    <div class="config-stage">
+
+                        <!-- SECCIÓN 1: PERFIL DEL NEGOCIO -->
+                        <section class="config-section" id="panel-cfg-perfil" data-config-panel="perfil" role="tabpanel" aria-labelledby="cfg-nav-perfil">
+                            <header class="config-section__head">
+                                <h2>Perfil del negocio</h2>
+                                <p>Información visible en tus fichas técnicas, catálogo de recetas y reportes impresos.</p>
+                            </header>
+
+                            <div class="config-fields-group">
+                                <div class="config-field">
+                                    <label for="cfg-negocio-nombre">Nombre comercial de tu negocio</label>
+                                    <input type="text" id="cfg-negocio-nombre" class="config-input" maxlength="45" placeholder="Ej: Panadería El Roble">
+                                    <span class="config-field-hint">Aparece en el membrete de impresión y en el encabezado general.</span>
+                                </div>
+
+                                <div class="config-fields-2col">
+                                    <div class="config-field">
+                                        <label for="cfg-select-categoria">Giro o categoría principal</label>
+                                        <select id="cfg-select-categoria" class="config-input">
+                                            <option value="panaderia">Panadería y Amasijo Tradicional</option>
+                                            <option value="reposteria">Pastelería y Repostería Fina</option>
+                                            <option value="cafeteria">Cafetería &amp; Coffee Shop</option>
+                                            <option value="restaurante">Restaurante / Gastronomía</option>
+                                            <option value="pizzeria">Pizzería &amp; Comida Rápida</option>
+                                            <option value="catering">Catering &amp; Eventos Especiales</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="config-field">
+                                        <label for="cfg-input-moneda">Moneda y formato regional</label>
+                                        <input type="text" id="cfg-input-moneda" class="config-input config-input--moneda" value="COP — Peso Colombiano ($)" disabled>
+                                        <span class="config-field-hint">Región predeterminada para cálculo de costos e impuestos.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- SECCIÓN 2: COSTOS FIJOS Y PRORRATEO -->
+                        <section class="config-section" id="panel-cfg-costos" data-config-panel="costos" role="tabpanel" aria-labelledby="cfg-nav-costos" hidden>
+                            <header class="config-section__head" id="seccion-gastos-fijos">
+                                <h2>Costos fijos y prorrateo</h2>
+                                <p>Distribuye automáticamente arriendo, servicios y nómina mensual entre las tandas o lotes que produces.</p>
+                            </header>
+
+                            <!-- BANDA LEDGER BAR EN VIVO -->
+                            <div class="config-ledger-bar" aria-label="Resumen de cuotas por lote en vivo">
+                                <div class="config-ledger-item">
+                                    <span class="config-ledger-item__label">Gastos fijos / mes</span>
+                                    <strong class="config-ledger-item__val tabular-nums" id="kpi-cfg-fijos-mes">$0</strong>
+                                    <small class="config-ledger-item__sub">Total mensual</small>
+                                </div>
+                                <div class="config-ledger-item">
+                                    <span class="config-ledger-item__label">Nómina mensual</span>
+                                    <strong class="config-ledger-item__val tabular-nums" id="kpi-cfg-nomina-total">$0</strong>
+                                    <small class="config-ledger-item__sub">Personal activo</small>
+                                </div>
+                                <div class="config-ledger-item">
+                                    <span class="config-ledger-item__label">Mano de obra / lote</span>
+                                    <strong class="config-ledger-item__val tabular-nums" id="kpi-cfg-cuota-mano">$0 / lote</strong>
+                                    <small class="config-ledger-item__sub">Nómina ÷ lotes</small>
+                                </div>
+                                <div class="config-ledger-item config-ledger-item--destacado">
+                                    <span class="config-ledger-item__label">Cuota fija total / lote</span>
+                                    <strong class="config-ledger-item__val tabular-nums" id="kpi-cfg-cuota-total">$0 / lote</strong>
+                                    <small class="config-ledger-item__sub">Arriendo + Servicios + Nómina</small>
+                                </div>
                             </div>
 
-                            <div class="config-field">
-                                <label for="cfg-select-categoria">Giro o categoría principal</label>
-                                <select id="cfg-select-categoria" class="config-input">
-                                    <option value="panaderia">Panadería y Amasijo Tradicional</option>
-                                    <option value="reposteria">Pastelería y Repostería Fina</option>
-                                    <option value="cafeteria">Cafetería &amp; Coffee Shop</option>
-                                    <option value="restaurante">Restaurante / Gastronomía</option>
-                                    <option value="pizzeria">Pizzería &amp; Comida Rápida</option>
-                                    <option value="catering">Catering &amp; Eventos Especiales</option>
-                                </select>
+                            <!-- BLOQUE 2A: ESPACIO Y SERVICIOS -->
+                            <div class="config-group">
+                                <h3 class="config-group__title">Espacio y servicios públicos</h3>
+                                <div class="config-fields-group">
+                                    <div class="config-field">
+                                        <label>Modalidad de espacio de producción</label>
+                                        <div class="config-radio-row">
+                                            <label class="config-radio-card" id="card-radio-casa">
+                                                <input type="radio" name="cfg-radio-espacio" id="cfg-radio-casa" value="casa">
+                                                <div class="config-radio-card__text">
+                                                    <strong>Desde casa / Propio</strong>
+                                                    <small>$0 arriendo comercial</small>
+                                                </div>
+                                            </label>
+                                            <label class="config-radio-card" id="card-radio-local">
+                                                <input type="radio" name="cfg-radio-espacio" id="cfg-radio-local" value="local">
+                                                <div class="config-radio-card__text">
+                                                    <strong>Local en arriendo</strong>
+                                                    <small>Punto comercial o taller</small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="config-fields-2col">
+                                        <div class="config-field" id="wrap-cfg-arriendo-field">
+                                            <label for="cfg-input-arriendo">Canon de arriendo mensual ($ COP)</label>
+                                            <div class="config-input-wrap">
+                                                <span class="config-input-prefix">$</span>
+                                                <input type="number" id="cfg-input-arriendo" class="config-input config-input--with-prefix tabular-nums" min="0" step="50000" placeholder="1200000">
+                                            </div>
+                                            <span class="config-field-hint">Valor completo del canon si trabajas en local arrendado.</span>
+                                        </div>
+
+                                        <div class="config-field">
+                                            <label for="cfg-input-recibos">Servicios públicos mensuales ($ COP)</label>
+                                            <div class="config-input-wrap">
+                                                <span class="config-input-prefix">$</span>
+                                                <input type="number" id="cfg-input-recibos" class="config-input config-input--with-prefix tabular-nums" min="0" step="10000" placeholder="180000">
+                                            </div>
+                                            <span class="config-field-hint">Energía eléctrica, gas comercial, agua e internet.</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="config-field">
-                                <label>Moneda y formato regional</label>
-                                <input type="text" class="config-input config-input--moneda" value="COP — Peso Colombiano ($)" disabled>
-                                <span class="config-field-hint">Región predeterminada para el cálculo de costos e impuestos de ley.</span>
-                            </div>
-                        </div>
-                    </section>
+                            <!-- BLOQUE 2B: NÓMINA Y EQUIPO -->
+                            <div class="config-group">
+                                <h3 class="config-group__title">Nómina y equipo de trabajo</h3>
+                                <div class="config-fields-2col">
+                                    <div class="config-field">
+                                        <label for="cfg-input-trabajadores">Número de trabajadores u operarios</label>
+                                        <input type="number" id="cfg-input-trabajadores" class="config-input tabular-nums" min="0" max="50" step="1" value="1">
+                                        <span class="config-field-hint">Incluye ayudantes o tu propio salario operativo mensual.</span>
+                                    </div>
 
-                    <!-- TARJETA 2: GASTOS FIJOS Y ESPACIO -->
-                    <section class="config-card" id="seccion-gastos-fijos" aria-label="Gastos fijos de espacio y servicios">
-                        <div class="config-card__header">
-                            <div class="config-card__icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                    <div class="config-field">
+                                        <label for="cfg-input-salario">Salario mensual promedio ($ COP)</label>
+                                        <div class="config-input-wrap">
+                                            <span class="config-input-prefix">$</span>
+                                            <input type="number" id="cfg-input-salario" class="config-input config-input--with-prefix tabular-nums" min="0" step="50000" placeholder="1423500">
+                                        </div>
+                                        <span class="config-field-hint">Referencia base: $1.423.500 COP (SMLV vigente).</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="config-card__title-box">
-                                <h2>Gastos Fijos (Espacio &amp; Servicios)</h2>
-                                <p>Costos mensuales del local o taller de producción</p>
-                            </div>
-                        </div>
 
-                        <div class="config-fields-group">
-                            <div class="config-field">
-                                <label>Modalidad de espacio de producción</label>
-                                <div class="config-radio-row">
-                                    <label class="config-radio-card" id="card-radio-casa">
-                                        <input type="radio" name="cfg-radio-espacio" id="cfg-radio-casa" value="casa">
-                                        <div class="config-radio-card__text">
-                                            <strong>Desde casa / Propio</strong>
-                                            <small>$0 arriendo comercial</small>
+                            <!-- BLOQUE 2C: CAPACIDAD MENSUAL -->
+                            <div class="config-group">
+                                <h3 class="config-group__title">Capacidad mensual estimada</h3>
+                                <div class="config-field">
+                                    <label for="cfg-input-lotes-mes">Lotes totales de producción al mes</label>
+                                    <input type="number" id="cfg-input-lotes-mes" class="config-input tabular-nums" min="1" max="10000" step="5" value="100">
+                                    <div class="lotes-presets-row" role="group" aria-label="Atajos de lotes mensuales">
+                                        <button type="button" class="lote-preset-btn" data-lotes-preset="30">30 tandas (1/día)</button>
+                                        <button type="button" class="lote-preset-btn" data-lotes-preset="60">60 tandas (2/día)</button>
+                                        <button type="button" class="lote-preset-btn" data-lotes-preset="100">100 tandas (3–4/día)</button>
+                                        <button type="button" class="lote-preset-btn" data-lotes-preset="200">200 tandas (Alta)</button>
+                                    </div>
+                                    <span class="config-field-hint">¿Cuántas horneadas o tandas produces en promedio cada mes?</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- SECCIÓN 3: PRECIOS E IMPUESTOS -->
+                        <section class="config-section" id="panel-cfg-precios" data-config-panel="precios" role="tabpanel" aria-labelledby="cfg-nav-precios" hidden>
+                            <header class="config-section__head" id="seccion-precios">
+                                <h2>Precios e impuestos</h2>
+                                <p>Parámetros predeterminados al crear recetas nuevas y comisiones usadas en el simulador comercial.</p>
+                            </header>
+
+                            <div class="config-fields-group">
+                                <div class="config-fields-2col">
+                                    <div class="config-field">
+                                        <label for="cfg-select-margen-default">Margen comercial sugerido inicial (%)</label>
+                                        <select id="cfg-select-margen-default" class="config-input">
+                                            <option value="30">30% — Margen comercial mínimo</option>
+                                            <option value="40" selected>40% — Panadería y amasijo estándar</option>
+                                            <option value="50">50% — Estándar gastronómico / Cafetería</option>
+                                            <option value="60">60% — Pastelería fina y repostería</option>
+                                            <option value="70">70% — Gourmet y productos de autor</option>
+                                        </select>
+                                        <span class="config-field-hint">Se preselecciona al registrar nuevos productos.</span>
+                                    </div>
+
+                                    <div class="config-field">
+                                        <label for="cfg-select-multi-default">Multiplicador comercial por defecto (×)</label>
+                                        <select id="cfg-select-multi-default" class="config-input">
+                                            <option value="2.0">×2.0 (Costo × 2 · Margen 50%)</option>
+                                            <option value="2.5" selected>×2.5 (Estándar panadería · Margen 60%)</option>
+                                            <option value="3.0">×3.0 (Restaurante o cafetería · Margen 67%)</option>
+                                            <option value="3.5">×3.5 (Pastelería fina o eventos)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="config-field">
+                                    <label for="cfg-input-delivery-pct">Comisión Apps de Delivery (%)</label>
+                                    <input type="number" id="cfg-input-delivery-pct" class="config-input config-input--compact tabular-nums" min="0" max="50" step="1" value="25">
+                                    <span class="config-field-hint">Porcentaje promedio que cobran plataformas como Rappi o DiDi Food (estándar 25%).</span>
+                                </div>
+
+                                <div class="config-group">
+                                    <label class="config-check-row" for="cfg-check-impoconsumo">
+                                        <input type="checkbox" id="cfg-check-impoconsumo">
+                                        <div class="config-check-row__texto">
+                                            <strong>Aplico Impoconsumo (8%) en mis ventas</strong>
+                                            <span>Actívalo si eres responsable del Impuesto Nacional al Consumo para incluirlo por defecto en el simulador.</span>
                                         </div>
                                     </label>
-                                    <label class="config-radio-card" id="card-radio-local">
-                                        <input type="radio" name="cfg-radio-espacio" id="cfg-radio-local" value="local">
-                                        <div class="config-radio-card__text">
-                                            <strong>Local en arriendo</strong>
-                                            <small>Punto comercial o taller</small>
-                                        </div>
-                                    </label>
                                 </div>
                             </div>
+                        </section>
 
-                            <div class="config-field" id="wrap-cfg-arriendo-field">
-                                <label for="cfg-input-arriendo">Canon de arriendo mensual ($ COP)</label>
-                                <div class="config-input-wrap">
-                                    <span class="config-input-prefix">$</span>
-                                    <input type="number" id="cfg-input-arriendo" class="config-input config-input--with-prefix" min="0" step="50000" placeholder="1200000">
+                        <!-- SECCIÓN 4: SEGURIDAD Y SESIÓN -->
+                        <section class="config-section" id="panel-cfg-seguridad" data-config-panel="seguridad" role="tabpanel" aria-labelledby="cfg-nav-seguridad" hidden>
+                            <header class="config-section__head" id="seccion-seguridad-cuenta">
+                                <h2>Seguridad y sesión</h2>
+                                <p>Actualiza tu contraseña de acceso sin afectar tus insumos, recetas ni historial de costos.</p>
+                            </header>
+
+                            <form id="form-cambiar-password" class="config-fields-group cfg-pwd-form" novalidate>
+                                <div class="config-field">
+                                    <label for="cfg-pwd-actual">Contraseña actual</label>
+                                    <input type="password" id="cfg-pwd-actual" class="config-input" autocomplete="current-password" placeholder="Ingresa tu contraseña actual">
                                 </div>
-                                <span class="config-field-hint">Si produces en local arrendado, escribe el canon mensual completo.</span>
-                            </div>
 
-                            <div class="config-field">
-                                <label for="cfg-input-recibos">Recibos de servicios públicos mensuales ($ COP)</label>
-                                <div class="config-input-wrap">
-                                    <span class="config-input-prefix">$</span>
-                                    <input type="number" id="cfg-input-recibos" class="config-input config-input--with-prefix" min="0" step="10000" placeholder="180000">
-                                </div>
-                                <span class="config-field-hint">Suma estimada de energía eléctrica, gas comercial, agua e internet.</span>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- TARJETA 3: NÓMINA Y TRABAJADORES -->
-                    <section class="config-card" aria-label="Nómina y equipo de trabajo">
-                        <div class="config-card__header">
-                            <div class="config-card__icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                            </div>
-                            <div class="config-card__title-box">
-                                <h2>Nómina &amp; Equipo de Trabajo</h2>
-                                <p>Personal de cocina, panadería y ayudantes de producción</p>
-                            </div>
-                        </div>
-
-                        <div class="config-fields-group">
-                            <div class="config-field">
-                                <label for="cfg-input-trabajadores">Número de trabajadores u operarios</label>
-                                <input type="number" id="cfg-input-trabajadores" class="config-input" min="0" max="50" step="1" value="1">
-                                <span class="config-field-hint">Incluye a tus ayudantes o a ti mismo si te asignas un salario operativo mensual.</span>
-                            </div>
-
-                            <div class="config-field">
-                                <label for="cfg-input-salario">Salario mensual promedio por trabajador ($ COP)</label>
-                                <div class="config-input-wrap">
-                                    <span class="config-input-prefix">$</span>
-                                    <input type="number" id="cfg-input-salario" class="config-input config-input--with-prefix" min="0" step="50000" placeholder="1423500">
-                                </div>
-                                <span class="config-field-hint">Sugerencia base: $1.423.500 COP (Salario Mínimo Legal vigente).</span>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- TARJETA 4: CAPACIDAD Y PRORRATEO EN VIVO -->
-                    <section class="config-card" aria-label="Capacidad y prorrateo por lote">
-                        <div class="config-card__header">
-                            <div class="config-card__icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                            </div>
-                            <div class="config-card__title-box">
-                                <h2>Capacidad &amp; Prorrateo por Lote</h2>
-                                <p>Distribución matemática exacta de tus gastos entre tu volumen mensual</p>
-                            </div>
-                        </div>
-
-                        <div class="config-fields-group">
-                            <div class="config-field">
-                                <label for="cfg-input-lotes-mes">Lotes totales estimados de producción al mes</label>
-                                <input type="number" id="cfg-input-lotes-mes" class="config-input" min="1" max="10000" step="5" value="100">
-                                <div class="lotes-presets-row" role="group" aria-label="Atajos de lotes mensuales">
-                                    <button type="button" class="lote-preset-btn" data-lotes-preset="30">30 tandas (1/día)</button>
-                                    <button type="button" class="lote-preset-btn" data-lotes-preset="60">60 tandas (2/día)</button>
-                                    <button type="button" class="lote-preset-btn" data-lotes-preset="100">100 tandas (3–4/día)</button>
-                                    <button type="button" class="lote-preset-btn" data-lotes-preset="200">200 tandas (Producción alta)</button>
-                                </div>
-                                <span class="config-field-hint">¿Cuántas horneadas o tandas produces al mes? (Ej: 100 tandas = ~4 al día).</span>
-                            </div>
-
-                            <!-- CAJA DE IMPACTO EN VIVO -->
-                            <div class="config-prorrateo-box">
-                                <div class="config-prorrateo-box__header">
-                                    <span>Resumen de cuotas por lote en vivo</span>
-                                    <small id="kpi-cfg-fijos-mes">$0 / mes</small>
-                                </div>
-                                <div class="config-prorrateo-kpi-grid">
-                                    <div class="config-prorrateo-kpi">
-                                        <label>Nómina total mensual</label>
-                                        <strong id="kpi-cfg-nomina-total">$0</strong>
-                                        <small>Personal contratado</small>
+                                <div class="config-fields-2col">
+                                    <div class="config-field">
+                                        <label for="cfg-pwd-nueva">Nueva contraseña (mínimo 8 caracteres)</label>
+                                        <input type="password" id="cfg-pwd-nueva" class="config-input" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres">
                                     </div>
-                                    <div class="config-prorrateo-kpi">
-                                        <label>Mano de obra / lote</label>
-                                        <strong id="kpi-cfg-cuota-mano">$0 / lote</strong>
-                                        <small>Nómina ÷ lotes</small>
-                                    </div>
-                                    <div class="config-prorrateo-kpi">
-                                        <label>Cuota fija total / lote</label>
-                                        <strong id="kpi-cfg-cuota-total">$0 / lote</strong>
-                                        <small>Arriendo + Servicios + Nómina</small>
+
+                                    <div class="config-field">
+                                        <label for="cfg-pwd-confirmar">Confirmar nueva contraseña</label>
+                                        <input type="password" id="cfg-pwd-confirmar" class="config-input" autocomplete="new-password" minlength="8" placeholder="Repite la nueva contraseña">
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </section>
 
-                    <!-- TARJETA 5: POLÍTICAS DE PRICING PREDETERMINADAS -->
-                    <section class="config-card" id="seccion-precios" aria-label="Políticas de precios">
-                        <div class="config-card__header">
-                            <div class="config-card__icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="18"/></svg>
-                            </div>
-                            <div class="config-card__title-box">
-                                <h2>Políticas de Precios e Impuestos</h2>
-                                <p>Valores sugeridos al crear recetas nuevas y comisiones de venta</p>
-                            </div>
-                        </div>
+                                <div id="cfg-pwd-feedback" class="cfg-pwd-feedback" role="status" aria-live="polite" hidden></div>
 
-                        <div class="config-fields-group">
-                            <div class="config-field">
-                                <label for="cfg-select-margen-default">Margen comercial sugerido inicial (%)</label>
-                                <select id="cfg-select-margen-default" class="config-input">
-                                    <option value="30">30% — Margen comercial mínimo</option>
-                                    <option value="40" selected>40% — Panadería y amasijo estándar</option>
-                                    <option value="50">50% — Estándar gastronómico / Cafetería</option>
-                                    <option value="60">60% — Pastelería fina y repostería</option>
-                                    <option value="70">70% — Gourmet y productos de autor</option>
-                                </select>
-                                <span class="config-field-hint">Es el margen que se preseleccionará al registrar nuevos productos.</span>
-                            </div>
-
-                            <div class="config-field">
-                                <label for="cfg-select-multi-default">Multiplicador comercial por defecto (×)</label>
-                                <select id="cfg-select-multi-default" class="config-input">
-                                    <option value="2.0">×2.0 (Costo × 2 · Margen 50%)</option>
-                                    <option value="2.5" selected>×2.5 (Estándar panadería · Margen 60%)</option>
-                                    <option value="3.0">×3.0 (Restaurante o cafetería · Margen 67%)</option>
-                                    <option value="3.5">×3.5 (Pastelería fina o eventos)</option>
-                                </select>
-                            </div>
-
-                            <div class="config-field">
-                                <label for="cfg-input-delivery-pct">Comisión Apps de Delivery (%)</label>
-                                <input type="number" id="cfg-input-delivery-pct" class="config-input" min="0" max="50" step="1" value="25">
-                                <span class="config-field-hint">Porcentaje promedio que cobran plataformas como Rappi o DiDi Food (estándar 25%).</span>
-                            </div>
-
-                            <label class="config-check-card" for="cfg-check-impoconsumo">
-                                <input type="checkbox" id="cfg-check-impoconsumo">
-                                <div class="config-check-card__texto">
-                                    <strong>Aplico Impoconsumo (8%) en mis ventas</strong>
-                                    <span>Actívalo si eres responsable del Impuesto Nacional al Consumo para incluirlo por defecto en el simulador.</span>
+                                <div class="cfg-pwd-actions">
+                                    <button type="submit" class="btn-primario" id="btn-cfg-cambiar-password">Actualizar contraseña</button>
                                 </div>
-                            </label>
-                        </div>
-                    </section>
+                            </form>
 
-                    <!-- TARJETA 6: MANTENIMIENTO, DATOS Y COPIAS DE SEGURIDAD -->
-                    <section class="config-card" aria-label="Mantenimiento y datos">
-                        <div class="config-card__header">
-                            <div class="config-card__icon-wrap">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+                            <div class="config-group">
+                                <div class="config-action-row config-action-row--solo">
+                                    <div class="config-action-row__info">
+                                        <h3>Cerrar sesión en este dispositivo</h3>
+                                        <p>Cierra tu sesión activa y regresa a la pantalla de inicio de Costia.</p>
+                                    </div>
+                                    <button type="button" class="btn-mantenimiento btn-mantenimiento--peligro" id="btn-cfg-cerrar-sesion">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                        <span>Cerrar Sesión</span>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="config-card__title-box">
-                                <h2>Mantenimiento &amp; Respaldo de Datos</h2>
-                                <p>Descarga tus catálogos o reinicia datos de demostración con seguridad</p>
+                        </section>
+
+                        <!-- SECCIÓN 5: RESPALDO Y DATOS -->
+                        <section class="config-section" id="panel-cfg-datos" data-config-panel="datos" role="tabpanel" aria-labelledby="cfg-nav-datos" hidden>
+                            <header class="config-section__head">
+                                <h2>Respaldo y datos</h2>
+                                <p>Descarga copias portables en JSON, importa un respaldo anterior o imprime tu catálogo técnico.</p>
+                            </header>
+
+                            <div class="config-action-list">
+                                <div class="config-action-row">
+                                    <div class="config-action-row__info">
+                                        <h3>Descargar respaldo JSON</h3>
+                                        <p>Exporta tus insumos, recetas, gastos fijos y parámetros actuales en un archivo portable.</p>
+                                    </div>
+                                    <button type="button" class="btn-mantenimiento btn-mantenimiento--secundario" id="btn-cfg-descargar-json">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                        <span>Descargar Respaldo</span>
+                                    </button>
+                                </div>
+
+                                <div class="config-action-row">
+                                    <div class="config-action-row__info">
+                                        <h3>Importar respaldo JSON</h3>
+                                        <p>Restaura insumos, recetas y gastos desde un archivo JSON previamente exportado en Costia.</p>
+                                    </div>
+                                    <input type="file" id="input-cfg-importar-json" accept="application/json,.json" hidden>
+                                    <button type="button" class="btn-mantenimiento btn-mantenimiento--secundario" id="btn-cfg-importar-json">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        <span>Importar Respaldo</span>
+                                    </button>
+                                </div>
+
+                                <div class="config-action-row">
+                                    <div class="config-action-row__info">
+                                        <h3>Exportar catálogo para imprimir</h3>
+                                        <p>Abre la vista completa de fichas técnicas lista para guardar en PDF o imprimir en obrador.</p>
+                                    </div>
+                                    <a href="ficha-tecnica.html?catalogo=pdf&print=1" class="btn-mantenimiento btn-mantenimiento--secundario" title="Exporta el catálogo completo listo para imprimir">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                                        <span>Exportar Catálogo en PDF</span>
+                                    </a>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="config-fields-group">
-                            <p class="config-field-hint config-field-hint--legal">
-                                Tus datos están seguros en tu navegador y servidor local. Puedes descargar copias de respaldo en formato PDF o JSON cuando lo requieras, o reiniciar la base de demostración.
-                            </p>
-
-                            <div class="config-mantenimiento-row">
-                                <a href="ficha-tecnica.html?catalogo=pdf&print=1" class="btn-mantenimiento btn-mantenimiento--secundario" title="Exporta el catálogo completo listo para imprimir">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-                                    <span>Exportar Catálogo en PDF</span>
-                                </a>
-
-                                <button type="button" class="btn-mantenimiento btn-mantenimiento--alerta" id="btn-cfg-restaurar-demo" title="Reinicia tus recetas con los datos iniciales de ejemplo">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                                    <span>Restaurar Datos de Demostración</span>
-                                </button>
-
-                                <button type="button" class="btn-mantenimiento btn-mantenimiento--peligro" id="btn-cfg-cerrar-sesion" title="Cierra tu sesión en el sistema">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                                    <span>Cerrar Sesión</span>
-                                </button>
+                            <div class="config-danger-zone" aria-label="Zona de restauración">
+                                <div class="config-action-row config-action-row--solo">
+                                    <div class="config-action-row__info">
+                                        <h3>Restaurar datos de demostración</h3>
+                                        <p>Reinicia los registros locales con las recetas e insumos iniciales de ejemplo. Esta acción sobrescribe tus datos locales.</p>
+                                    </div>
+                                    <button type="button" class="btn-mantenimiento btn-mantenimiento--alerta" id="btn-cfg-restaurar-demo" title="Reinicia tus recetas con los datos iniciales de ejemplo">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                                        <span>Restaurar Datos de Demostración</span>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    </section>
+                        </section>
 
+                    </div>
                 </div>
 
             </main>
@@ -348,9 +421,9 @@
 
 <!-- Scripts de la Aplicación -->
 <script src="../assets/js/models.js?v=31"></script>
-<script src="../assets/js/store.js?v=31"></script>
+<script src="../assets/js/store.js?v=33"></script>
 <script src="../assets/js/theme.js?v=31"></script>
-<script src="../assets/js/app-shell.js?v=34"></script>
-<script src="../assets/js/configuracion.js?v=31"></script>
+<script src="../assets/js/app-shell.js?v=35"></script>
+<script src="../assets/js/configuracion.js?v=33"></script>
 </body>
 </html>

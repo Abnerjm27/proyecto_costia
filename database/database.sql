@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     config_gastos TEXT NULL DEFAULT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    rol ENUM('negocio', 'admin') NOT NULL DEFAULT 'negocio',
+    estado ENUM('activo', 'suspendido') NOT NULL DEFAULT 'activo',
     acepto_terminos TINYINT(1) NOT NULL DEFAULT 1,
     acepto_privacidad TINYINT(1) NOT NULL DEFAULT 1,
     ip_registro VARCHAR(45) NULL,
@@ -34,6 +36,8 @@ CREATE TABLE IF NOT EXISTS insumos (
     nombre VARCHAR(150) NOT NULL,
     unidad VARCHAR(30) NOT NULL,
     precio DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    precio_anterior DECIMAL(12, 2) NULL DEFAULT NULL,
+    fecha_cambio DATETIME NULL DEFAULT NULL,
     imagen MEDIUMTEXT NULL DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -95,9 +99,11 @@ CREATE TABLE IF NOT EXISTS receta_items (
 -- DATOS DE DEMOSTRACIÓN (Opcional para pruebas)
 -- ------------------------------------------------------------
 -- Contraseña de prueba: 'admin123' (hasheada con BCRYPT)
-INSERT INTO usuarios (id, negocio, email, password)
-VALUES (1, 'Panadería El Roble', 'demo@costia.com', '$2y$10$oAodZ/oGW6z5ALTcxTxbPO7fSKLu9DJj3SlMStJqxNCGtdE5stmCK')
-ON DUPLICATE KEY UPDATE negocio=VALUES(negocio), password=VALUES(password);
+INSERT INTO usuarios (id, negocio, email, password, rol, estado)
+VALUES
+    (1, 'Panadería El Roble', 'demo@costia.com', '$2y$10$oAodZ/oGW6z5ALTcxTxbPO7fSKLu9DJj3SlMStJqxNCGtdE5stmCK', 'negocio', 'activo'),
+    (2, 'Administración Costia', 'admin@costia.com', '$2y$10$oAodZ/oGW6z5ALTcxTxbPO7fSKLu9DJj3SlMStJqxNCGtdE5stmCK', 'admin', 'activo')
+ON DUPLICATE KEY UPDATE negocio=VALUES(negocio), password=VALUES(password), rol=VALUES(rol), estado=VALUES(estado);
 
 -- Insumos de prueba para el usuario 1
 INSERT INTO insumos (id, usuario_id, nombre, unidad, precio, imagen) VALUES
@@ -224,6 +230,25 @@ CREATE TABLE IF NOT EXISTS ofertas_cierre (
     INDEX idx_ofertas_estado_expira (estado, expira_en),
     CONSTRAINT fk_ofertas_usuario
         FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 6. TABLA: admin_auditoria (Trazabilidad de moderación)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS admin_auditoria (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    admin_id INT NOT NULL,
+    accion VARCHAR(60) NOT NULL,
+    entidad VARCHAR(40) NOT NULL,
+    entidad_id INT NOT NULL,
+    detalle VARCHAR(255) NULL DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_auditoria_admin (admin_id),
+    INDEX idx_auditoria_fecha (created_at),
+    CONSTRAINT fk_auditoria_admin
+        FOREIGN KEY (admin_id) REFERENCES usuarios(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

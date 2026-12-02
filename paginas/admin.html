@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Costia — Panel de Moderación y Administración</title>
+    <script>(function(){try{if(localStorage.getItem('costia_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');document.documentElement.style.backgroundColor='#0A1410';document.documentElement.style.colorScheme='dark';}}catch(_){}})();</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/base.css?v=35">
+    <link rel="stylesheet" href="../assets/css/terminal-theme.css?v=32">
+    <link rel="stylesheet" href="../assets/css/app-shell.css?v=36">
+    <link rel="stylesheet" href="../assets/css/app.css?v=34">
+    <link rel="stylesheet" href="../assets/css/productos.css?v=33">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=4">
+    <link rel="icon" href="../assets/img/costia-icon-green.png">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#071F17">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="../assets/img/costia-icon-green.png">
+</head>
+<body class="costia-workstation-body">
+
+<a href="#contenido-principal" class="costia-skip-link">Saltar al contenido principal</a>
+
+<!-- BARRA MÓVIL (< 900px) -->
+<header class="costia-mobile-bar" role="banner">
+    <a href="dashboard.html" class="costia-mobile-brand">
+        <img src="../assets/img/costia-icon-green.png" alt="Logo Costia" width="28" height="28" class="costia-mobile-brand-logo">
+        <span class="costia-mobile-brand-title">Costia</span>
+    </a>
+    <button type="button" class="costia-mobile-toggle" id="btn-mobile-sidebar-toggle" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="terminal-sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+</header>
+<div class="costia-drawer-backdrop" id="costia-drawer-backdrop" aria-hidden="true"></div>
+
+<div class="terminal-shell-container">
+    <!-- SIDEBAR UNIFICADA -->
+    <aside class="terminal-sidebar" id="terminal-sidebar" aria-label="Navegación principal de Costia"></aside>
+
+    <div class="terminal-content-viewport">
+        <!-- TOPBAR -->
+        <header class="topbar-status-bar" role="region" aria-label="Barra de acciones administrativas">
+            <div class="topbar-context-box">
+                <span class="topbar-beacon-dot" aria-hidden="true"></span>
+                <span class="topbar-context-title">Moderación</span>
+            </div>
+
+            <div class="topbar-status-actions">
+                <span class="admin-modo-badge" id="admin-modo-badge" hidden>Modo demo local</span>
+                <a href="vitrina.html" class="btn-secundario btn-sm topbar-btn" id="link-admin-ver-vitrina">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    <span>Ver vitrina pública →</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="terminal-main-stage" id="contenido-principal">
+            <!-- VISTA DE ACCESO RESTRINGIDO (solo si está autenticado como negocio no-admin) -->
+            <section class="admin-acceso-denegado" id="admin-acceso-denegado" role="alert" hidden>
+                <div class="admin-acceso-denegado__icono" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <h1>Acceso exclusivo para administración</h1>
+                <p>Tu sesión actual pertenece a una cuenta de negocio. Por seguridad, solo el rol Administrador puede revisar reportes de vitrina y gestionar el estado de cuentas.</p>
+                <div class="admin-acceso-denegado__acciones">
+                    <a href="dashboard.html" class="btn-primario">Volver a mi Inicio</a>
+                    <a href="vitrina.html" class="btn-secundario">Ir a la Vitrina Pública</a>
+                </div>
+            </section>
+
+            <!-- WORKSPACE DE MODERACIÓN -->
+            <section class="admin-workspace" id="admin-workspace" aria-label="Panel de moderación de plataforma">
+                <div class="contenido__encabezado">
+                    <div>
+                        <h1 class="contenido__titulo">Panel de Moderación</h1>
+                        <p class="contenido__subtitulo">Revisa ofertas reportadas en la vitrina pública, administra el estado de cuentas y audita métricas globales sin acceder a recetas privadas.</p>
+                    </div>
+                    <div class="contenido__acciones">
+                        <button type="button" class="btn-secundario" id="btn-admin-refrescar">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            <span>Actualizar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 KPIs GLOBALES -->
+                <section class="kpis-grid admin-kpis-grid" aria-label="Métricas globales de plataforma">
+                    <div class="kpi-card">
+                        <span class="kpi-card__icono kpi-card__icono--ambar">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </span>
+                        <div class="kpi-card__info">
+                            <span class="kpi-card__etiqueta">Reportes pendientes</span>
+                            <strong class="kpi-card__valor tabular-nums" id="kpi-admin-reportes">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <span class="kpi-card__icono kpi-card__icono--verde">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                        </span>
+                        <div class="kpi-card__info">
+                            <span class="kpi-card__etiqueta">Ofertas activas</span>
+                            <strong class="kpi-card__valor tabular-nums" id="kpi-admin-activas">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <span class="kpi-card__icono kpi-card__icono--pino">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        </span>
+                        <div class="kpi-card__info">
+                            <span class="kpi-card__etiqueta">Negocios registrados</span>
+                            <strong class="kpi-card__valor tabular-nums" id="kpi-admin-negocios">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <span class="kpi-card__icono kpi-card__icono--verde">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </span>
+                        <div class="kpi-card__info">
+                            <span class="kpi-card__etiqueta">Acciones auditadas</span>
+                            <strong class="kpi-card__valor tabular-nums" id="kpi-admin-auditoria">0</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TABS DE NAVEGACIÓN DEL PANEL ADMIN -->
+                <div class="admin-tabs" role="tablist" aria-label="Secciones de moderación">
+                    <button type="button" class="admin-tab activo" id="tab-admin-ofertas" data-admin-tab="ofertas" role="tab" aria-selected="true" aria-controls="panel-admin-ofertas">
+                        <span>Reportes y Vitrina</span>
+                        <span class="admin-tab__badge" id="badge-tab-reportes" hidden>0</span>
+                    </button>
+                    <button type="button" class="admin-tab" id="tab-admin-usuarios" data-admin-tab="usuarios" role="tab" aria-selected="false" aria-controls="panel-admin-usuarios">
+                        <span>Negocios y Cuentas</span>
+                    </button>
+                    <button type="button" class="admin-tab" id="tab-admin-auditoria" data-admin-tab="auditoria" role="tab" aria-selected="false" aria-controls="panel-admin-auditoria">
+                        <span>Métricas y Auditoría</span>
+                    </button>
+                </div>
+
+                <!-- PANEL 1: REPORTES Y VITRINA -->
+                <section class="admin-panel" id="panel-admin-ofertas" role="tabpanel" aria-labelledby="tab-admin-ofertas">
+                    <div class="barra-herramientas">
+                        <div class="buscador">
+                            <span class="buscador__icono" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            </span>
+                            <input type="search" id="admin-buscar-oferta" class="buscador__input" placeholder="Buscar por producto, negocio o motivo de reporte..." aria-label="Buscar oferta en moderación">
+                        </div>
+                        <div class="filtros-pills" id="admin-filtros-ofertas" role="group" aria-label="Filtrar ofertas por estado">
+                            <button type="button" class="filtro-pill activo" data-estado-oferta="reportada">Reportadas</button>
+                            <button type="button" class="filtro-pill" data-estado-oferta="activa">Activas</button>
+                            <button type="button" class="filtro-pill" data-estado-oferta="retirada">Retiradas</button>
+                            <button type="button" class="filtro-pill" data-estado-oferta="todas">Todas</button>
+                        </div>
+                    </div>
+
+                    <div class="admin-ofertas-lista" id="admin-ofertas-lista"></div>
+                </section>
+
+                <!-- PANEL 2: NEGOCIOS Y CUENTAS -->
+                <section class="admin-panel" id="panel-admin-usuarios" role="tabpanel" aria-labelledby="tab-admin-usuarios" hidden>
+                    <div class="admin-privacidad-callout" role="note">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span><strong>Secreto comercial protegido:</strong> por política de privacidad, este panel no muestra insumos, recetas ni costos unitarios de los negocios.</span>
+                    </div>
+
+                    <div class="barra-herramientas">
+                        <div class="buscador">
+                            <span class="buscador__icono" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            </span>
+                            <input type="search" id="admin-buscar-usuario" class="buscador__input" placeholder="Buscar negocio o correo..." aria-label="Buscar cuenta de negocio">
+                        </div>
+                        <div class="filtros-pills" id="admin-filtros-usuarios" role="group" aria-label="Filtrar cuentas por estado">
+                            <button type="button" class="filtro-pill activo" data-estado-usuario="todos">Todos</button>
+                            <button type="button" class="filtro-pill" data-estado-usuario="activo">Activos</button>
+                            <button type="button" class="filtro-pill" data-estado-usuario="suspendido">Suspendidos</button>
+                        </div>
+                    </div>
+
+                    <div class="tabla-wrap">
+                        <table class="tabla admin-usuarios-tabla" aria-label="Cuentas de negocio registradas">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Negocio</th>
+                                    <th scope="col">Correo</th>
+                                    <th scope="col">Ofertas</th>
+                                    <th scope="col">Reportes</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col" class="admin-col-acciones">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-usuarios-tbody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PANEL 3: MÉTRICAS Y AUDITORÍA -->
+                <section class="admin-panel" id="panel-admin-auditoria" role="tabpanel" aria-labelledby="tab-admin-auditoria" hidden>
+                    <div class="admin-metricas-grid">
+                        <article class="admin-card-bloque">
+                            <div class="admin-card-bloque__head">
+                                <h2>Categorías más publicadas en vitrina</h2>
+                                <span class="admin-card-bloque__sub">Distribución agregada de anuncios</span>
+                            </div>
+                            <div class="admin-categorias-bars" id="admin-categorias-bars"></div>
+                        </article>
+
+                        <article class="admin-card-bloque">
+                            <div class="admin-card-bloque__head">
+                                <h2>Bitácora de moderación</h2>
+                                <span class="admin-card-bloque__sub">Últimas acciones realizadas por administración</span>
+                            </div>
+                            <ul class="admin-auditoria-lista" id="admin-auditoria-lista"></ul>
+                        </article>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="../assets/js/models.js?v=32"></script>
+<script src="../assets/js/store.js?v=33"></script>
+<script src="../assets/js/theme.js?v=32"></script>
+<script src="../assets/js/app-shell.js?v=35"></script>
+<script src="../assets/js/admin.js?v=1"></script>
+</body>
+</html>

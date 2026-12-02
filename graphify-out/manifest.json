@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "assets/js/login.js": {
-    "mtime": 1795119631.4312267,
-    "seen": 1795131030.5842633,
-    "ast_hash": "6ed346ef4fb6ff2517c3d80b0283af76",
+    "mtime": 1796179671.933339,
+    "seen": 1796179950.516431,
+    "ast_hash": "e3107629d597468794da701932404a3e",
     "semantic_hash": ""
   },
   "assets/js/models.js": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "assets/js/store.js": {
-    "mtime": 1795815671.8111932,
-    "seen": 1795815711.7341719,
-    "ast_hash": "902e11e2e60215d5413f3e9dc4178225",
+    "mtime": 1796179674.4463234,
+    "seen": 1796179950.5184314,
+    "ast_hash": "7316ec50db4178c7245854af55f5015d",
     "semantic_hash": ""
   },
   "backend/api/demo.php": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "backend/auth/session.php": {
-    "mtime": 1793674806.0048842,
-    "seen": 1793675076.1958215,
-    "ast_hash": "51b4ee16a1fcf45752a9dbbc6d34d6c1",
+    "mtime": 1796179421.7489142,
+    "seen": 1796179950.5264435,
+    "ast_hash": "7ac4cba2aeb3879ce36101a76f0ca245",
     "semantic_hash": ""
   },
   "backend/conexion.php": {
@@ -96,15 +96,15 @@
     "semantic_hash": ""
   },
   "backend/controllers/AuthController.php": {
-    "mtime": 1794858217.8926864,
-    "seen": 1794858298.271116,
-    "ast_hash": "52a011723bc1bcc62c60769a74924ea3",
+    "mtime": 1796179458.7645392,
+    "seen": 1796179950.5274484,
+    "ast_hash": "30d7a789cd88e2d91ac4f4846e81bb24",
     "semantic_hash": ""
   },
   "backend/controllers/InsumoController.php": {
-    "mtime": 1795815258.7201507,
-    "seen": 1795815403.2619252,
-    "ast_hash": "0c353c36d0b8a32c3aff5b7cb3f9e8f7",
+    "mtime": 1796179463.4184918,
+    "seen": 1796179950.5274484,
+    "ast_hash": "1477dd341fa30dd85800561e34105d0e",
     "semantic_hash": ""
   },
   "backend/controllers/ProductoController.php": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "backend/models/Insumo.php": {
-    "mtime": 1795807709.470763,
-    "seen": 1795808357.8428776,
-    "ast_hash": "bbf00ec4985c2e596e8cb7f7baec7cae",
+    "mtime": 1796179424.8850253,
+    "seen": 1796179950.5284467,
+    "ast_hash": "bceb6ec92ada749f5e3f445315149c9e",
     "semantic_hash": ""
   },
   "backend/models/Producto.php": {
@@ -132,10 +132,10 @@
     "semantic_hash": "b569257f2ec69f942589310074208569"
   },
   "backend/models/Usuario.php": {
-    "mtime": 1791470001.7155912,
-    "seen": 1792320352.4668698,
-    "ast_hash": "4839c1e49a8efe4ff9cc5327ee4143a9",
-    "semantic_hash": "4839c1e49a8efe4ff9cc5327ee4143a9"
+    "mtime": 1796179418.760054,
+    "seen": 1796179950.5294445,
+    "ast_hash": "8f671f3b5ffe0f4c0d54cb8166d664ff",
+    "semantic_hash": ""
   },
   "README.md": {
     "mtime": 1795200994.422071,
@@ -150,33 +150,33 @@
     "semantic_hash": ""
   },
   "paginas/crear-producto.html": {
-    "mtime": 1796079774.5191,
-    "seen": 1796079859.6843235,
-    "ast_hash": "bae7d466a134a8a41f0bb888bb31a36a",
+    "mtime": 1796179754.5052311,
+    "seen": 1796179950.5450165,
+    "ast_hash": "6c55c7caaa1ff15af13a10793f9775a0",
     "semantic_hash": ""
   },
   "paginas/insumos.html": {
-    "mtime": 1796079648.5332935,
-    "seen": 1796079667.4119122,
-    "ast_hash": "a9e5736125d8e4c39a9a04c898d019bf",
+    "mtime": 1796179754.523335,
+    "seen": 1796179950.5450165,
+    "ast_hash": "960d3273fa054b368ec1df62521fd353",
     "semantic_hash": ""
   },
   "paginas/login.html": {
-    "mtime": 1796079648.5366426,
-    "seen": 1796079667.4119122,
-    "ast_hash": "19f40d6f11d04f394269c15e4c337d7d",
+    "mtime": 1796179754.5265725,
+    "seen": 1796179950.5450165,
+    "ast_hash": "013673da7a28b1600afd56304c3dd70d",
     "semantic_hash": ""
   },
   "paginas/productos.html": {
-    "mtime": 1796079648.5474555,
-    "seen": 1796079667.4119122,
-    "ast_hash": "460dfe7a13ebe1bdc22764472bac0df7",
+    "mtime": 1796179754.5355527,
+    "seen": 1796179950.5455606,
+    "ast_hash": "179c33b0f34fa97a9554a73750104541",
     "semantic_hash": ""
   },
   "paginas/registro.html": {
-    "mtime": 1796079648.5512319,
-    "seen": 1796079667.4119122,
-    "ast_hash": "5c7fa1f3e297cc17b9d794a4a390efd9",
+    "mtime": 1796179754.5390828,
+    "seen": 1796179950.5455606,
+    "ast_hash": "20a6e24a128a3f556528c4d31d8cecd2",
     "semantic_hash": ""
   },
   "assets/img/bell.svg": {
@@ -306,15 +306,15 @@
     "semantic_hash": ""
   },
   "paginas/ficha-preview.html": {
-    "mtime": 1796079773.2032945,
-    "seen": 1796079859.6853359,
-    "ast_hash": "b70d6aa82f91bd0e7ea4f0ffd594b4ae",
+    "mtime": 1796179754.5157318,
+    "seen": 1796179950.5450165,
+    "ast_hash": "2ea7c0b83c8c88305faab7e820c7ff2a",
     "semantic_hash": ""
   },
   "paginas/ficha-tecnica.html": {
-    "mtime": 1796079772.06114,
-    "seen": 1796079859.6853359,
-    "ast_hash": "e60418565a4e4f075a7ff575c36e9c0c",
+    "mtime": 1796179754.5195172,
+    "seen": 1796179950.5450165,
+    "ast_hash": "bb863701fcdfb23a6006b831de8845fa",
     "semantic_hash": ""
   },
   "assets/js/asesor/asesor-finanzas.js": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "backend/config/Session.php": {
-    "mtime": 1793756731.7169292,
-    "seen": 1793759537.238053,
-    "ast_hash": "4eb70f561859bd5997cb5a4fadc6f875",
+    "mtime": 1796179420.3387115,
+    "seen": 1796179950.5274484,
+    "ast_hash": "b88fbe528163f248ab5d6f50ec949a4f",
     "semantic_hash": ""
   },
   "paginas/privacidad.html": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "assets/js/app-shell.js": {
-    "mtime": 1796078453.0582182,
-    "seen": 1796078499.3835042,
-    "ast_hash": "03a29eb05ee62db1e4b1582ff8d1c0dc",
+    "mtime": 1796179664.189669,
+    "seen": 1796179950.5104344,
+    "ast_hash": "c0da719e50dc35ddc7e85557b4d5a80e",
     "semantic_hash": ""
   },
   "tests/responsive.spec.js": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "paginas/dashboard.html": {
-    "mtime": 1796079648.518772,
-    "seen": 1796079667.4119122,
-    "ast_hash": "66d2f07743e8ab74fab118e2b8b0177a",
+    "mtime": 1796179754.509093,
+    "seen": 1796179950.5450165,
+    "ast_hash": "139846413b5d7bf76a5e65b7289c4a92",
     "semantic_hash": ""
   },
   "assets/js/asesor/asesor-comandos.js": {
@@ -552,21 +552,21 @@
     "semantic_hash": ""
   },
   "assets/js/configuracion.js": {
-    "mtime": 1795119931.6988523,
-    "seen": 1795131030.5842633,
-    "ast_hash": "472aaad25cb7fc9b2b21660996d5cfa2",
+    "mtime": 1796181812.0726237,
+    "seen": 1796181951.439638,
+    "ast_hash": "e81ebefaf53e83886ffd9d329a1006ef",
     "semantic_hash": ""
   },
   "tests/configuracion.spec.js": {
-    "mtime": 1795200821.8127582,
-    "seen": 1795201508.8003638,
-    "ast_hash": "c03c9c53d31bb8b3a240a1e8276dd4fb",
+    "mtime": 1796181841.7590523,
+    "seen": 1796181951.4674225,
+    "ast_hash": "1ba171ae5ffdf3424f1bbbab95bfe4be",
     "semantic_hash": ""
   },
   "paginas/configuracion.html": {
-    "mtime": 1796079648.4221961,
-    "seen": 1796079667.4119122,
-    "ast_hash": "9afa5d191f0ab68f6fb20851d9ddb81a",
+    "mtime": 1796181915.1020355,
+    "seen": 1796181951.482803,
+    "ast_hash": "f9eb1d3ac0879d9e754a78e9c6a87993",
     "semantic_hash": ""
   },
   "tests/audit-zones.spec.js": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "tests/ux-transformation.spec.js": {
-    "mtime": 1795808229.8728702,
-    "seen": 1795808357.8508754,
-    "ast_hash": "440197e92ee7fc81a4a9d5027012b75f",
+    "mtime": 1796179741.5560844,
+    "seen": 1796179950.539851,
+    "ast_hash": "32d498758e77544c984586ddbd1404c3",
     "semantic_hash": ""
   },
   "backend/api/configuracion.php": {
@@ -606,15 +606,15 @@
     "semantic_hash": ""
   },
   "paginas/equilibrio.html": {
-    "mtime": 1796079648.5220892,
-    "seen": 1796079667.4119122,
-    "ast_hash": "134a0bf5d4ec22e5257ef09782b46eb7",
+    "mtime": 1796179754.512417,
+    "seen": 1796179950.5450165,
+    "ast_hash": "85b880e7461ce7ee9783c7f224d75248",
     "semantic_hash": ""
   },
   "assets/js/ofertas-cierre.js": {
-    "mtime": 1796078454.0945725,
-    "seen": 1796078499.3930428,
-    "ast_hash": "46bc9cea2472aff25a30a3ef3f38e6d2",
+    "mtime": 1796180085.7351787,
+    "seen": 1796180109.4060075,
+    "ast_hash": "c038142b74e4e956192213eca4e61ee3",
     "semantic_hash": ""
   },
   "assets/js/vitrina.js": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "backend/controllers/OfertaController.php": {
-    "mtime": 1795487006.5671787,
-    "seen": 1795487191.7183163,
-    "ast_hash": "1313ace2a15df092d87f6888d4fd0118",
+    "mtime": 1796179464.7810678,
+    "seen": 1796179950.5274484,
+    "ast_hash": "dfe07fe7f95eb6ec2cc6cb2956bc0384",
     "semantic_hash": ""
   },
   "tests/ofertas-cierre.spec.js": {
@@ -642,15 +642,15 @@
     "semantic_hash": ""
   },
   "paginas/ofertas-cierre.html": {
-    "mtime": 1796079648.5404892,
-    "seen": 1796079667.4119122,
-    "ast_hash": "15a9739bd4ce171d71157ee3de7a2724",
+    "mtime": 1796179754.5299053,
+    "seen": 1796179950.5450165,
+    "ast_hash": "bb070271e1caaa0942d7dcc52e7d9f88",
     "semantic_hash": ""
   },
   "paginas/vitrina.html": {
-    "mtime": 1796079648.5583375,
-    "seen": 1796079667.4119122,
-    "ast_hash": "0ad2429ba5d20bb50c64fa3210f72e12",
+    "mtime": 1796179754.5471447,
+    "seen": 1796179950.5461152,
+    "ast_hash": "048bc440119ecc9ae9519191f83bc20b",
     "semantic_hash": ""
   },
   "assets/img/ofertas/croissant.png": {
@@ -759,6 +759,42 @@
     "mtime": 1795815357.6630204,
     "seen": 1795815403.2959783,
     "ast_hash": "12a25ab9ac7774bcb0c66d5135b1e0cd",
+    "semantic_hash": ""
+  },
+  "assets/js/admin.js": {
+    "mtime": 1796179632.0522375,
+    "seen": 1796179950.5104344,
+    "ast_hash": "351367ac084b1a08276b844d7d19044f",
+    "semantic_hash": ""
+  },
+  "backend/api/admin.php": {
+    "mtime": 1796179498.1158824,
+    "seen": 1796179950.519451,
+    "ast_hash": "9d8c6c9cb6c882e7eebc963c13b34dbe",
+    "semantic_hash": ""
+  },
+  "backend/api/cambiar-password.php": {
+    "mtime": 1796179495.5772073,
+    "seen": 1796179950.520434,
+    "ast_hash": "71457b9f2ed03a4b9e1195ab47aef052",
+    "semantic_hash": ""
+  },
+  "backend/controllers/AdminController.php": {
+    "mtime": 1796179496.8594751,
+    "seen": 1796179950.5274484,
+    "ast_hash": "d91526f49ee15ef60bd4db16f6fbc677",
+    "semantic_hash": ""
+  },
+  "tests/admin.spec.js": {
+    "mtime": 1796181843.0907185,
+    "seen": 1796181951.4651895,
+    "ast_hash": "e6300ebfe790b8d6682a4cfc0d085929",
+    "semantic_hash": ""
+  },
+  "paginas/admin.html": {
+    "mtime": 1796180874.0843735,
+    "seen": 1796181951.482803,
+    "ast_hash": "d4d8707bce54e476924ecc45538a5dc3",
     "semantic_hash": ""
   },
   "package-lock.json": {

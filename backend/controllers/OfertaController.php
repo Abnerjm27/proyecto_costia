@@ -137,6 +137,21 @@ class OfertaController {
      * Publica una nueva oferta de excedente con validación sanitaria y de precios.
      */
     public function crear(int $usuarioId, array $data): array {
+        try {
+            $stmtEstado = $this->db->prepare("SELECT estado FROM usuarios WHERE id = ?");
+            $stmtEstado->execute([$usuarioId]);
+            $filaEstado = $stmtEstado->fetch();
+            if ($filaEstado && ($filaEstado['estado'] ?? 'activo') === 'suspendido') {
+                return [
+                    'status'  => 'error',
+                    'codigo'  => 403,
+                    'mensaje' => 'Tu cuenta está suspendida para publicar ofertas en la vitrina.',
+                ];
+            }
+        } catch (Throwable $e) {
+            // Ignorar si la columna estado aún no existe en entornos legados
+        }
+
         $declaracion = filter_var($data['declaracion_sanitaria'] ?? false, FILTER_VALIDATE_BOOLEAN);
         if (!$declaracion) {
             return [

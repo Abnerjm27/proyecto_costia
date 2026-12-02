@@ -41,8 +41,13 @@ class OfertasCierreController {
         this.poblarSelectorRecetas();
         this.cargarPerfilLocal();
         this.sincronizarChipsAlergenos();
+        this.ofertas = this.leerLocalOfertas();
         this.vincularEventos();
-        this.renderizarSkeletonOfertas();
+        if (this.ofertas.length > 0) {
+            this.renderizarTodo();
+        } else {
+            this.renderizarSkeletonOfertas();
+        }
 
         if (typeof Store !== 'undefined' && typeof Store.verificarSesion === 'function') {
             await Store.verificarSesion();
@@ -756,6 +761,9 @@ class OfertasCierreController {
                 estado:               'activa',
                 created_at:           new Date(ahora).toISOString(),
             };
+            if (!this.ofertas.length) {
+                this.ofertas = this.leerLocalOfertas();
+            }
             this.ofertas.unshift(nuevaOferta);
             this.guardarLocalOfertas(this.ofertas);
         }

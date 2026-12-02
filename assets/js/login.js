@@ -45,17 +45,33 @@ document.addEventListener('DOMContentLoaded', () => {
             if (res.ok && data.status === 'success') {
                 localStorage.removeItem('costia_insumos');
                 localStorage.removeItem('costia_productos');
+                const esAdmin = data.usuario && data.usuario.rol === 'admin';
+                if (esAdmin) {
+                    localStorage.setItem('costia_demo_rol', 'admin');
+                } else {
+                    localStorage.removeItem('costia_demo_rol');
+                }
                 if (data.usuario && data.usuario.negocio && window.Store) {
                     Store.guardarNegocio(data.usuario.negocio);
                 }
                 if (window.Store) {
                     Store.toastDiferido(`¡Bienvenido de vuelta, ${data.usuario.negocio}!`);
                 }
-                window.location.href = 'dashboard.html';
+                window.location.href = esAdmin ? 'admin.html' : 'dashboard.html';
             } else {
                 const email = String(formData.get('email') || '').trim();
                 const password = String(formData.get('password') || '').trim();
+                if (email === 'admin@costia.com' && password === 'admin123') {
+                    localStorage.setItem('costia_demo_rol', 'admin');
+                    if (window.Store) {
+                        Store.guardarNegocio('Administración Costia');
+                        Store.toastDiferido('¡Bienvenido al Panel de Moderación (Modo Local)!');
+                    }
+                    window.location.href = 'admin.html';
+                    return;
+                }
                 if (email === 'demo@costia.com' && password === 'admin123') {
+                    localStorage.removeItem('costia_demo_rol');
                     if (window.Store) {
                         Store.guardarNegocio('Panadería El Roble (Demo)');
                         Store.toastDiferido('¡Bienvenido de vuelta, Panadería El Roble (Modo Local)!');
@@ -68,7 +84,17 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             const email = String(formData.get('email') || '').trim();
             const password = String(formData.get('password') || '').trim();
+            if (email === 'admin@costia.com' && password === 'admin123') {
+                localStorage.setItem('costia_demo_rol', 'admin');
+                if (window.Store) {
+                    Store.guardarNegocio('Administración Costia');
+                    Store.toastDiferido('¡Bienvenido al Panel de Moderación (Modo Local)!');
+                }
+                window.location.href = 'admin.html';
+                return;
+            }
             if (email === 'demo@costia.com' && password === 'admin123') {
+                localStorage.removeItem('costia_demo_rol');
                 if (window.Store) {
                     Store.guardarNegocio('Panadería El Roble (Demo)');
                     Store.toastDiferido('¡Bienvenido de vuelta, Panadería El Roble (Modo Local)!');
