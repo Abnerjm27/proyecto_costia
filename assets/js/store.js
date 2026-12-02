@@ -1399,7 +1399,7 @@ class StoreService {
 
 // Delegación global: abrir estación de configuración espaciosa
 document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#btn-header-config-gastos, #btn-config-gastos-asesor, [data-abrir-config-gastos]');
+    const btn = e.target.closest('#btn-header-config-gastos, [data-abrir-config-gastos]');
     if (!btn) return;
     e.preventDefault(); e.stopPropagation();
     const enPaginas = window.location.pathname.includes('/paginas/') || window.location.pathname.endsWith('.html');

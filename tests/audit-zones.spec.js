@@ -112,14 +112,5 @@ test.describe('Auditoría Visual Integral por Zonas de Costia', () => {
             if (await btnCancel.isVisible()) await btnCancel.click();
             await page.waitForTimeout(200);
         }
-
-        // 10. ZONA 10: ASESOR IA (DRAWER ACTIVO)
-        const btnAsesor = page.locator('#btn-fab-asesor, #link-sidebar-asesor').first();
-        if (await btnAsesor.isVisible()) {
-            await btnAsesor.click();
-            await page.waitForTimeout(400);
-            await assertCleanDOM('Zona 10: Asesor Drawer');
-            await page.screenshot({ path: path.join(ARTIFACT_DIR, 'audit_zona_10_asesor_drawer.png'), fullPage: false });
-        }
     });
 });

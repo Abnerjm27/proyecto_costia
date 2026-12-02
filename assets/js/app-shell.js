@@ -1,7 +1,7 @@
 /**
  * app-shell.js — Shell unificado de navegación y acciones globales de Costia
  * Renderiza y sincroniza la barra lateral plana (1 clic por módulo),
- * el pie de utilidades (Asesor IA, Tema Claro/Oscuro, Cerrar Sesión real),
+ * el pie de utilidades (Tema Claro/Oscuro, Cerrar Sesión real),
  * badge dinámico de insumos con alza y cajón móvil off-canvas.
  */
 
@@ -304,19 +304,6 @@ class AppShell {
                 link.addEventListener('touchstart', prefetchDestino, { passive: true });
             }
         });
-
-        const linkAsesor = document.getElementById('link-sidebar-asesor');
-        if (linkAsesor) {
-            linkAsesor.addEventListener('click', (e) => {
-                if (window.asesorAgente && typeof window.asesorAgente.abrirChat === 'function') {
-                    e.preventDefault();
-                    window.asesorAgente.abrirChat();
-                    if (window.innerWidth < 900) {
-                        this.cerrarDrawer();
-                    }
-                }
-            });
-        }
 
         const btnLogout = document.getElementById('btn-sidebar-logout');
         if (btnLogout) {

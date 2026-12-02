@@ -116,11 +116,9 @@ test.describe('Costia — Validación integral de transformación UI/UX', () => 
             expect(cBox.x).toBeLessThan(80);
         }
 
-        // Vista interna: sin tooltip-fab-asesor ni FAB flotante tapando formularios, y topbar visible
+        // Vista interna: formularios despejados sin botones flotantes ni tooltips superpuestos, y topbar visible
         await page.goto('/paginas/crear-producto.html');
         await page.waitForLoadState('networkidle');
-        await expect(page.locator('#tooltip-fab-asesor')).toHaveCount(0);
-        await expect(page.locator('#btn-fab-asesor')).toHaveCount(0);
         await expect(page.locator('.topbar-status-bar')).toBeVisible();
     });
 

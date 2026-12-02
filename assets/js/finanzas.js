@@ -1,15 +1,13 @@
 /**
- * asesor-finanzas.js — Motor Financiero, Gastos Ocultos y Punto de Equilibrio
+ * finanzas.js — Motor Financiero y Punto de Equilibrio
  *
  * Responsabilidades:
- * - Prorrateo de arriendo, luz, gas y agua por lote/hora.
- * - Cálculo de merma en cocción y costos de empaque unitario.
  * - Heurística de márgenes recomendados por tipo de producto (repostería, panadería artesanal, masivo, etc.).
- * - Cálculo matemático de Punto de Equilibrio (Break-Even).
+ * - Cálculo matemático de Punto de Equilibrio (unitario y multiproducto).
  * - Simulación de precios para plataformas de delivery (Rappi / Didi).
  */
 
-class AsesorFinanzas {
+class MotorFinanzas {
     /**
      * Calcula el margen comercial recomendado según categoría y complejidad del producto
      */
@@ -44,7 +42,7 @@ class AsesorFinanzas {
             categoria = 'pan_diario';
         }
 
-        // Modificadores inteligentes según carga de trabajo y volumen
+        // Modificadores según carga de trabajo y volumen
         if (horasLote >= 2.5 && margen < 54) {
             margen += 3;
             razon += ` (+3% adicional sugerido por requerir ${horasLote}h de mano de obra artesanal).`;
@@ -54,95 +52,6 @@ class AsesorFinanzas {
         }
 
         return { margen, razon, categoria };
-    }
-
-    /**
-     * Calcula la estructura financiera completa de un producto por lote y unidad
-     */
-    static calcularEstructuraProducto(estado, prodInfo) {
-        const baseIngredientes = prodInfo.costoIngredientesLote || 0;
-        const unidades         = Math.max(1, prodInfo.unidades || 1);
-        const horasLote        = Math.max(0.25, estado.horasPorLote || 1);
-
-        const factorHogar = (estado.arriendoMensual || 0) === 0 ? 0.35 : 0.75;
-        const recibosProductivosMes = (estado.recibosMensuales || 0) * factorHogar;
-
-        const costoHoraRecibos  = recibosProductivosMes / 240;
-        const costoHoraArriendo = (estado.arriendoMensual || 0) / 240;
-
-        let recibosLote  = Math.round(costoHoraRecibos * horasLote);
-        let arriendoLote = Math.round(costoHoraArriendo * horasLote);
-
-        const tarifaHora = estado.pagoHoraManoObra || 6500;
-        let manoObraLote = Math.round(horasLote * tarifaHora);
-
-        if (baseIngredientes > 0) {
-            const topeRecibos  = Math.round(baseIngredientes * 0.12);
-            const topeArriendo = Math.round(baseIngredientes * 0.18);
-            const topeMano     = Math.round(baseIngredientes * 0.30);
-
-            recibosLote  = Math.min(recibosLote, Math.max(150, topeRecibos));
-            arriendoLote = Math.min(arriendoLote, topeArriendo);
-            manoObraLote = Math.min(manoObraLote, Math.max(400, topeMano));
-        }
-
-        const desgasteLote = Math.round((recibosLote + manoObraLote) * 0.05);
-        const totalOcultosFijosLote = recibosLote + arriendoLote + manoObraLote + desgasteLote;
-
-        const mermaPct      = estado.mermaPct ?? 3;
-        const empaqueUnidad = estado.empaqueUnidad ?? 0;
-
-        const costoMermaLote   = Math.round(baseIngredientes * (mermaPct / 100));
-        const costoEmpaqueLote = Math.round(empaqueUnidad * unidades);
-
-        const costoAparenteUnidad = Math.round(baseIngredientes / unidades);
-        const costoRealLote       = baseIngredientes + costoMermaLote + costoEmpaqueLote + totalOcultosFijosLote;
-        const costoRealUnidad     = Math.round(costoRealLote / unidades);
-
-        const recMargen = this.calcularMargenRecomendadoSegunProducto(prodInfo.nombre, horasLote, unidades);
-        const margenComercial = estado.margenManual !== null
-            ? estado.margenManual
-            : (estado.margenSugerido !== null ? estado.margenSugerido : recMargen.margen);
-        const razonMargen = estado.margenManual !== null
-            ? `Margen definido manualmente por ti: ${margenComercial}%.`
-            : recMargen.razon;
-
-        const precioRecomendado = Math.round(costoRealUnidad / (1 - (margenComercial / 100)));
-        const gananciaUnidad    = Math.max(0, precioRecomendado - costoRealUnidad);
-
-        const impoconsumoPct    = estado.impoconsumoPct ?? 8;
-        const precioConImpuesto = Math.round(precioRecomendado * (1 + (impoconsumoPct / 100)));
-        const precioDeliveryApp = this.calcularPrecioAppDelivery(precioRecomendado, 25);
-
-        return {
-            nombre: prodInfo.nombre,
-            unidades,
-            tieneIngredientes: prodInfo.tieneIngredientes,
-            costoTabla: prodInfo.costoTabla,
-            horasLote,
-            baseIngredientes,
-            costoAparenteUnidad,
-            recibosLote,
-            arriendoLote,
-            manoObraLote,
-            desgasteLote,
-            totalOcultosFijosLote,
-            costoMermaLote,
-            mermaPct,
-            empaqueUnidad,
-            costoEmpaqueLote,
-            costoRealLote,
-            costoRealUnidad,
-            margenComercial,
-            razonMargen,
-            categoriaSugerida: recMargen.categoria,
-            precioRecomendado,
-            gananciaUnidad,
-            gananciaLote: gananciaUnidad * unidades,
-            impoconsumoPct,
-            precioConImpuesto,
-            precioDeliveryApp,
-        };
     }
 
     /**
@@ -268,8 +177,8 @@ class AsesorFinanzas {
 }
 
 if (typeof window !== 'undefined') {
-    window.AsesorFinanzas = AsesorFinanzas;
+    window.MotorFinanzas = MotorFinanzas;
 }
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = AsesorFinanzas;
+    module.exports = MotorFinanzas;
 }

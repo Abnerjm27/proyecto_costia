@@ -1049,7 +1049,7 @@ body.pagina-atelier {
     margin: 0;
 }
 
-/* Demostración Panel 3: Asesor Financiero IA */
+/* Demostración Panel 3: Recálculo en Cascada */
 .arq-panel__header-row {
     display: flex;
     justify-content: space-between;
@@ -1068,7 +1068,7 @@ body.pagina-atelier {
     border-radius: 4px;
 }
 
-.arq-demo-ia {
+.arq-demo-cascada {
     display: grid;
     grid-template-columns: 1fr 1.35fr;
     gap: 20px;
@@ -1078,14 +1078,14 @@ body.pagina-atelier {
     padding: 20px;
 }
 
-.demo-ia__user,
-.demo-ia__bot {
+.demo-cascada__origen,
+.demo-cascada__resultado {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.demo-ia__role {
+.demo-cascada__etiqueta {
     font-family: var(--font-mono);
     font-size: 0.78rem;
     font-weight: 700;
@@ -1094,31 +1094,31 @@ body.pagina-atelier {
     color: var(--tinta-tenue);
 }
 
-.demo-ia__bot .demo-ia__role {
+.demo-cascada__resultado .demo-cascada__etiqueta {
     color: var(--esmeralda-accion);
 }
 
-.demo-ia__bot-top {
+.demo-cascada__top {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-.demo-ia__status {
+.demo-cascada__estado {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: 0.78rem;
     color: var(--tinta-tenue);
 }
 
-.demo-ia__mensaje {
+.demo-cascada__texto {
     font-size: 0.88rem;
     line-height: 1.45;
     color: var(--tinta-principal);
     margin: 0;
 }
 
-.demo-ia__lista {
+.demo-cascada__lista {
     list-style: none;
     margin: 6px 0 0;
     padding: 0;
@@ -1127,7 +1127,7 @@ body.pagina-atelier {
     gap: 6px;
 }
 
-.demo-ia__lista li {
+.demo-cascada__lista li {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1140,19 +1140,19 @@ body.pagina-atelier {
     gap: 8px;
 }
 
-.ia-receta-nom {
+.cascada-receta-nom {
     font-weight: 600;
     color: var(--tinta-principal);
 }
 
-.ia-receta-delta {
+.cascada-receta-delta {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: 0.80rem;
     color: var(--cobre-costo);
 }
 
-.ia-receta-precio {
+.cascada-receta-precio {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
@@ -1517,7 +1517,7 @@ body.pagina-atelier {
         gap: 32px;
     }
 
-    .arq-demo-ia {
+    .arq-demo-cascada {
         grid-template-columns: 1fr;
     }
 }

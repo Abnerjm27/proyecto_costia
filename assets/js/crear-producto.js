@@ -522,8 +522,8 @@ class CrearProductoController {
      */
     calcularRecomendacionModo({ nombre, unidades, costoInsumoUnidad, gastoAdicionalUnidad, receta, merma, empaque, manoObra, insumos }) {
         const ratioGastos = costoInsumoUnidad > 0 ? (gastoAdicionalUnidad / costoInsumoUnidad) : 0;
-        const recCat = (typeof AsesorFinanzas !== 'undefined' && typeof AsesorFinanzas.calcularMargenRecomendadoSegunProducto === 'function')
-            ? AsesorFinanzas.calcularMargenRecomendadoSegunProducto(nombre, 1, unidades)
+        const recCat = (typeof MotorFinanzas !== 'undefined' && typeof MotorFinanzas.calcularMargenRecomendadoSegunProducto === 'function')
+            ? MotorFinanzas.calcularMargenRecomendadoSegunProducto(nombre, 1, unidades)
             : { margen: 40, razon: 'Margen equilibrado estándar.' };
 
         let modoRecomendado = 'margen';
@@ -1356,8 +1356,8 @@ class CrearProductoController {
         const comisionDeliveryPct = Number(configGastos.comisionDeliveryPct ?? 25);
         const precioConImpuesto   = Math.round(precioVenta * (1 + (impoconsumoPct / 100)));
         const impoconsumoMonto    = Math.max(0, precioConImpuesto - precioVenta);
-        const precioDelivery      = (typeof AsesorFinanzas !== 'undefined' && typeof AsesorFinanzas.calcularPrecioAppDelivery === 'function')
-            ? AsesorFinanzas.calcularPrecioAppDelivery(precioVenta, comisionDeliveryPct)
+        const precioDelivery      = (typeof MotorFinanzas !== 'undefined' && typeof MotorFinanzas.calcularPrecioAppDelivery === 'function')
+            ? MotorFinanzas.calcularPrecioAppDelivery(precioVenta, comisionDeliveryPct)
             : Math.round(precioVenta / (1 - (comisionDeliveryPct / 100)));
 
         // 4. Reflejar en la UI

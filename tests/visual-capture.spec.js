@@ -47,17 +47,7 @@ test('Capturar pantallas completas de validación visual', async ({ page }) => {
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: path.join(artifactDir, 'check_crear_producto.png'), fullPage: false });
 
-    // 3. Asesor modal abierto en crear producto para verificar chips (sin ○)
-    const btnAsesor = page.locator('#btn-abrir-asesor-global, #link-sidebar-asesor, #btn-asesor-flotante').first();
-    if (await btnAsesor.isVisible()) {
-        await btnAsesor.click();
-        await page.waitForTimeout(600);
-        await page.screenshot({ path: path.join(artifactDir, 'check_asesor_chips.png'), fullPage: false });
-        const btnCerrarAsesor = page.locator('#btn-cerrar-asesor-costia');
-        if (await btnCerrarAsesor.isVisible()) await btnCerrarAsesor.click();
-    }
-
-    // 4. Insumos
+    // 3. Insumos
     await page.goto('/paginas/insumos.html');
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: path.join(artifactDir, 'check_insumos.png'), fullPage: false });

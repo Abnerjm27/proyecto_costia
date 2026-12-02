@@ -1,17 +1,17 @@
-# Graph Report - proyecto_costia  (2026-12-01)
+# Graph Report - proyecto_costia  (2026-12-02)
 
 ## Corpus Check
-- 82 files · ~122,774 words
+- 74 files · ~106,970 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: .css 14, .example 1, (none) 1)
 
 ## Summary
-- 848 nodes · 1542 edges · 65 communities (18 shown, 47 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.9)
+- 745 nodes · 1371 edges · 62 communities (23 shown, 39 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 45 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9512dadb`
+- Built from commit: `2422724a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,13 +26,13 @@
 - ProductosWorkstationController
 - Insumo
 - manifest.json
-- AsesorCostiaAgent
+- models.js
 - OfertasCierreController
 - Review Focus
-- AsesorParser
-- AsesorUI
-- InsumoController
-- AsesorFinanzas
+- UnidadConverter
+- FichaTecnicaControlador
+- 10. Banco de Preguntas Trampa del Docente y Respuestas Modelo
+- 4. Guion de Exposición Minuto a Minuto (8 a 10 min)
 - Documento de Diseño: Organización Estructural del Proyecto Costia
 - Review Focus
 - 4. Arquitectura de Contenido en 4 Actos (`index.html`)
@@ -40,68 +40,61 @@
 - 3. Diseño por Bloque
 - Reglas Globales Estrictas para el Subagente Flash (`impeccable detect` = 0 alertas)
 - @playwright/test
-- EquilibrioGlobalController
+- README.md
 - sw.js
 - VitrinaPublicaController
-- README.md
+- .getConnection
 - ThemeManager
 - AppShell
-- .ejecutarAccionChip
+- 7. Lógica Matemática, Tributaria y Gastronómica de Costeo
 - DashboardWorkstationController
-- AsesorFlujo
+- ficha-tecnica.spec.js
 - RecetaItem
 - package.json
 - scripts
 - audit-responsive-full.spec.js
-- asesor-multiperfil.spec.js
 - ux-transformation.spec.js
 - playwright.config.js
 - AdminPanelController
 - OfertaController
-- crear-producto.spec.js
 - dashboard.spec.js
 - ConfiguracionController
 - 🎓 COSTIA — Guía de Estudio y Defensa de Proyecto
 - gastos-trabajadores.spec.js
-- landing.spec.js
 - ofertas-cierre.spec.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `StoreService` - 54 edges
+1. `StoreService` - 55 edges
 2. `CrearProductoController` - 52 edges
-3. `AsesorCostiaAgent` - 52 edges
-4. `OfertasCierreController` - 39 edges
-5. `DashboardWorkstationController` - 35 edges
-6. `VitrinaPublicaController` - 26 edges
-7. `AdminPanelController` - 23 edges
-8. `InsumosController` - 23 edges
-9. `@playwright/test` - 22 edges
-10. `AsesorParser` - 18 edges
+3. `OfertasCierreController` - 39 edges
+4. `DashboardWorkstationController` - 35 edges
+5. `VitrinaPublicaController` - 26 edges
+6. `AdminPanelController` - 23 edges
+7. `InsumosController` - 23 edges
+8. `@playwright/test` - 20 edges
+9. `Usuario` - 18 edges
+10. `Producto` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `1. Ficha Técnica del Proyecto` --references--> `StoreService`  [INFERRED]
   docs/entregas/GUIA_PRESENTACION.md → assets/js/store.js
 - `5. *"¿La configuración del negocio (arriendo, nómina, delivery) también persiste en MySQL?"*` --references--> `StoreService`  [INFERRED]
   docs/entregas/GUIA_PRESENTACION.md → assets/js/store.js
-- `👤 Integrante B: "Arquitectura, Backend PHP, MySQL, Seguridad e IA"` --references--> `StoreService`  [INFERRED]
+- `6. *"¿Cómo garantizan que el sistema opere aunque falle la conexión con el servidor?"*` --references--> `StoreService`  [INFERRED]
+  docs/entregas/GUIA_PRESENTACION.md → assets/js/store.js
+- `👤 Integrante B: "Arquitectura, Backend PHP, MySQL y Seguridad"` --references--> `StoreService`  [INFERRED]
   docs/entregas/GUIA_PRESENTACION.md → assets/js/store.js
 - `Minuto 1:30 – 3:30 | Arquitectura MVC, Híbrida y Base de Datos (Integrante B)` --references--> `StoreService`  [INFERRED]
-  docs/entregas/GUIA_PRESENTACION.md → assets/js/store.js
-- `12. Mapa de Estudio Rápido para el Compañero` --references--> `StoreService`  [INFERRED]
   docs/entregas/GUIA_PRESENTACION.md → assets/js/store.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (65 total, 47 thin omitted)
-
-### Community 1 - "Producto"
-Cohesion: 0.07
-Nodes (18): ImageHelper, Insumo, ItemReceta, Producto, UnidadConverter, 12. Mapa de Estudio Rápido para el Compañero, 1. Conversión Universal (`UnidadConverter` en `assets/js/models.js`), 2. Costo Real Unitario (con Merma, Empaque y Prorrateo de Gastos Fijos) (+10 more)
+## Communities (62 total, 39 thin omitted)
 
 ### Community 4 - "Usuario"
 Cohesion: 0.08
-Nodes (6): Session, AuthController, Usuario, 6. Base de Datos Relacional y Modelo 3FN, 8. Seguridad, Privacidad y Asesor IA, Datos demo alineados:
+Nodes (6): Session, AuthController, Usuario, 6. Base de Datos Relacional y Modelo 3FN, 8. Seguridad, Privacidad y Blindaje Backend, Datos demo alineados:
 
 ### Community 9 - "manifest.json"
 Cohesion: 0.18
@@ -110,6 +103,18 @@ Nodes (10): background_color, description, display, icons, name, orientation, sc
 ### Community 12 - "Review Focus"
 Cohesion: 0.15
 Nodes (11): formatoPesos(), inicializarMesaCosteo(), recalcular(), RECETAS_DEMO, Global Constraints, Rediseño Editorial de `index.html` ("Atelier Gastronómico") Implementation Plan, Review Focus, Task 1: Reestructurar el HTML semántico de `index.html` en 4 Actos Destilados (+3 more)
+
+### Community 13 - "UnidadConverter"
+Cohesion: 0.24
+Nodes (4): ItemReceta, UnidadConverter, 12. Mapa de Estudio Rápido para el Compañero, 1. Conversión Universal (`UnidadConverter` en `assets/js/models.js`)
+
+### Community 25 - "10. Banco de Preguntas Trampa del Docente y Respuestas Modelo"
+Cohesion: 0.29
+Nodes (7): 10. Banco de Preguntas Trampa del Docente y Respuestas Modelo, 1. *"¿Por qué utilizaron PDO en lugar de MySQLi?"*, 2. *"¿Dónde está aplicada la Tercera Forma Normal (3FN)?"*, 3. *"¿Cómo garantizan transacciones atómicas al crear o actualizar recetas?"*, 4. *"¿Cómo evitan que un usuario borre datos de otro mediante peticiones HTTP manipuladas?"*, 5. *"¿La configuración del negocio (arriendo, nómina, delivery) también persiste en MySQL?"*, 6. *"¿Cómo garantizan que el sistema opere aunque falle la conexión con el servidor?"*
+
+### Community 27 - "4. Guion de Exposición Minuto a Minuto (8 a 10 min)"
+Cohesion: 0.33
+Nodes (6): 4. Guion de Exposición Minuto a Minuto (8 a 10 min), Minuto 0:00 – 1:30 | Problema y Enfoque Visual (Integrante A), Minuto 1:30 – 3:30 | Arquitectura MVC, Híbrida y Base de Datos (Integrante B), Minuto 3:30 – 6:30 | Demo Completa en Vivo (Integrante A), Minuto 6:30 – 8:30 | Transacciones ACID y Seguridad (Integrante B), Minuto 8:30 – 9:30 | Calidad Automatizada y Cierre (Ambos)
 
 ### Community 28 - "Documento de Diseño: Organización Estructural del Proyecto Costia"
 Cohesion: 0.20
@@ -139,9 +144,17 @@ Nodes (7): Plan de Implementación: Rediseño del Ecosistema Interno Costia, Reg
 Cohesion: 0.12
 Nodes (9): @playwright/test, { test, expect }, { test, expect }, { test, expect }, { test, expect }, { test, expect }, { test, expect }, { test, expect } (+1 more)
 
-### Community 38 - "README.md"
+### Community 35 - "README.md"
+Cohesion: 0.11
+Nodes (3): controladorCrear, EquilibrioGlobalController, MotorFinanzas
+
+### Community 38 - ".getConnection"
 Cohesion: 0.07
-Nodes (10): INPUTS_PARAMETROS, SECCIONES_HASH, controladorCrear, FichaTecnicaControlador, Database, ProductoController, Patrones principales del código:, 🚀 Ejecución Rápida (+2 more)
+Nodes (14): Database, InsumoController, ProductoController, Patrones principales del código:, 🏗 Arquitectura del Software, Costia — Sistema de Costeo Gastronómico y Fijación de Precios de Venta, 🚀 Ejecución Rápida, 📖 Mapa de Estudio Rápido (Para entender el código en 4 pasos) (+6 more)
+
+### Community 41 - "7. Lógica Matemática, Tributaria y Gastronómica de Costeo"
+Cohesion: 0.50
+Nodes (4): 2. Costo Real Unitario (con Merma, Empaque y Prorrateo de Gastos Fijos), 3. Markup vs. Margen Comercial sobre Venta, 4. Equivalencia Delivery e Impoconsumo, 7. Lógica Matemática, Tributaria y Gastronómica de Costeo
 
 ### Community 45 - "package.json"
 Cohesion: 0.15
@@ -163,27 +176,31 @@ Nodes (3): { defineConfig, devices }, fs, ARTIFACT_DIR
 Cohesion: 0.17
 Nodes (3): {closure#1}(), {closure#2}(), OfertaController
 
+### Community 57 - "ConfiguracionController"
+Cohesion: 0.27
+Nodes (3): ConfiguracionController, INPUTS_PARAMETROS, SECCIONES_HASH
+
 ### Community 60 - "🎓 COSTIA — Guía de Estudio y Defensa de Proyecto"
-Cohesion: 0.09
-Nodes (23): 10. Banco de Preguntas Trampa del Docente y Respuestas Modelo, 11. Plan de Contingencia, 1. Ficha Técnica del Proyecto, 1. *"¿Por qué utilizaron PDO en lugar de MySQLi?"*, 2. *"¿Dónde está aplicada la Tercera Forma Normal (3FN)?"*, 2. El Problema que Resuelve (Justificación de Negocio), 3. *"¿Cómo garantizan transacciones atómicas al crear o actualizar recetas?"*, 3. Repartición de Roles para la Exposición (+15 more)
+Cohesion: 0.20
+Nodes (10): 11. Plan de Contingencia, 1. Ficha Técnica del Proyecto, 2. El Problema que Resuelve (Justificación de Negocio), 3. Repartición de Roles para la Exposición, 5. Arquitectura Técnica y Patrones de Diseño, 9. Paso a Paso de la Demostración en Vivo, 🎓 COSTIA — Guía de Estudio y Defensa de Proyecto, 👤 Integrante A: "Negocio, Frontend, UX y Demostración en Vivo" (+2 more)
 
 ## Knowledge Gaps
-- **47 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `StoreService` connect `StoreService` to `Producto`, `🎓 COSTIA — Guía de Estudio y Defensa de Proyecto`, `Usuario`, `README.md`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Are the 8 inferred relationships involving `StoreService` (e.g. with `12. Mapa de Estudio Rápido para el Compañero` and `1. Ficha Técnica del Proyecto`) actually correct?**
-  _`StoreService` has 8 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `StoreService` connect `StoreService` to `README.md`, `Usuario`, `.getConnection`, `UnidadConverter`, `10. Banco de Preguntas Trampa del Docente y Respuestas Modelo`, `4. Guion de Exposición Minuto a Minuto (8 a 10 min)`, `🎓 COSTIA — Guía de Estudio y Defensa de Proyecto`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Are the 9 inferred relationships involving `StoreService` (e.g. with `12. Mapa de Estudio Rápido para el Compañero` and `1. Ficha Técnica del Proyecto`) actually correct?**
+  _`StoreService` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **Should `StoreService` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `AsesorCostiaAgent` connect `AsesorCostiaAgent` to `README.md`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Should `Producto` be split into smaller, more focused modules?**
-  _Cohesion score 0.06736353077816493 - nodes in this community are weakly interconnected._
 - **Why does `CrearProductoController` connect `CrearProductoController` to `README.md`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Should `CrearProductoController` be split into smaller, more focused modules?**
   _Cohesion score 0.13800904977375567 - nodes in this community are weakly interconnected._
+- **Why does `DashboardWorkstationController` connect `DashboardWorkstationController` to `README.md`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Should `Usuario` be split into smaller, more focused modules?**
+  _Cohesion score 0.07897793263646923 - nodes in this community are weakly interconnected._

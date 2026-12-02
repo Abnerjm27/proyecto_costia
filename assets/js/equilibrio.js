@@ -133,8 +133,8 @@ class EquilibrioGlobalController {
 
     actualizarCalculoEnVivo(productos, insumos, mix) {
         const fijos = this.obtenerFijos();
-        const multi = typeof AsesorFinanzas !== 'undefined' && typeof AsesorFinanzas.calcularPuntoEquilibrioMultiproducto === 'function'
-            ? AsesorFinanzas.calcularPuntoEquilibrioMultiproducto(productos, insumos, fijos, mix)
+        const multi = typeof MotorFinanzas !== 'undefined' && typeof MotorFinanzas.calcularPuntoEquilibrioMultiproducto === 'function'
+            ? MotorFinanzas.calcularPuntoEquilibrioMultiproducto(productos, insumos, fijos, mix)
             : null;
 
         if (!multi || !multi.tieneFijos || multi.sinProductos) return;
@@ -186,8 +186,8 @@ class EquilibrioGlobalController {
             return;
         }
 
-        const multi = typeof AsesorFinanzas !== 'undefined' && typeof AsesorFinanzas.calcularPuntoEquilibrioMultiproducto === 'function'
-            ? AsesorFinanzas.calcularPuntoEquilibrioMultiproducto(productos, insumos, fijos, mix)
+        const multi = typeof MotorFinanzas !== 'undefined' && typeof MotorFinanzas.calcularPuntoEquilibrioMultiproducto === 'function'
+            ? MotorFinanzas.calcularPuntoEquilibrioMultiproducto(productos, insumos, fijos, mix)
             : null;
 
         if (!multi || multi.sinProductos) {

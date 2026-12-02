@@ -16,11 +16,11 @@ Emprendedores gastronómicos, panaderos artesanales, reposteros, cafeterías de 
 
 ## Product Purpose
 
-Costia elimina el cálculo a ojo y las hojas de cálculo frágiles. Permite registrar insumos por unidad de compra (bulto, kilo, litro), armar recetas al gramo o mililitro, contemplar merma de cocción y empaque, repartir gastos fijos mensuales (arriendo, luz, gas, mano de obra) en cada unidad producida y fijar precios de venta rentables mediante porcentaje de margen bruto o multiplicador (mark-up), asistido por un Asesor Financiero con IA.
+Costia elimina el cálculo a ojo y las hojas de cálculo frágiles. Permite registrar insumos por unidad de compra (bulto, kilo, litro), armar recetas al gramo o mililitro, contemplar merma de cocción y empaque, repartir gastos fijos mensuales (arriendo, luz, gas, mano de obra) en cada unidad producida y fijar precios de venta rentables mediante porcentaje de margen bruto o multiplicador (mark-up).
 
 ## Positioning
 
-A diferencia de un ERP contable complejo o un Excel manual, Costia une conversión gastronómica universal de unidades (de bultos/arrobas a gramos/pizcas), reparto automático de arriendo y servicios por lote y un Asesor IA conversacional que actualiza precios de insumos en lenguaje natural y recalcula en cascada todas las recetas afectadas con alertas visuales de rentabilidad.
+A diferencia de un ERP contable complejo o un Excel manual, Costia une conversión gastronómica universal de unidades (de bultos/arrobas a gramos/pizcas), reparto automático de arriendo y servicios por lote y recálculo automático en cascada cuando cambia el precio de cualquier insumo, con alertas visuales de rentabilidad y punto de equilibrio multiproducto.
 
 ## Operating Context
 
@@ -50,7 +50,7 @@ A diferencia de un ERP contable complejo o un Excel manual, Costia une conversi�
 
 - Recetas reales de demostración con desglose de insumos, merma, costos fijos y precio sugerido (Pan artesanal de masa madre, Torta de cacao 70%, Galletas de avena y miel, Café / Repostería).
 - Motor de cálculo real de margen bruto comercial: $\text{Precio} = \frac{\text{Costo Total Unitario}}{1 - \text{Margen\%}}$.
-- Asesor IA conversacional funcional en el aplicativo.
+- Cálculo automático de punto de equilibrio multiproducto y comparativa Mostrador vs. Delivery.
 - No fabricar testimonios falsos de clientes ni logotipos de empresas inexistentes.
 
 ## Product Principles

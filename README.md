@@ -1,6 +1,6 @@
 # Costia — Sistema de Costeo Gastronómico y Fijación de Precios de Venta
 
-Aplicación web orientada a negocios gastronómicos, panaderías, pastelerías, cafeterías de especialidad y pequeños talleres de manufactura. Calcula el costo real por unidad a partir de recetas, merma técnica, empaque, mano de obra y prorrateo de gastos fijos mensuales, sugiriendo precios rentables para mostrador y plataformas de domicilio (Delivery), asistido por un Asesor Financiero con IA.
+Aplicación web orientada a negocios gastronómicos, panaderías, pastelerías, cafeterías de especialidad y pequeños talleres de manufactura. Calcula el costo real por unidad a partir de recetas, merma técnica, empaque, mano de obra y prorrateo de gastos fijos mensuales, sugiriendo precios rentables para mostrador y plataformas de domicilio (Delivery) mediante un motor financiero determinista con recálculo en cascada.
 
 ---
 
@@ -10,7 +10,6 @@ Aplicación web orientada a negocios gastronómicos, panaderías, pastelerías, 
 * **Base de datos:** MySQL / MariaDB 10.4+ (opcional para pruebas rápidas gracias al respaldo en `localStorage`, obligatorio para persistencia multiusuario).
 * **Servidor web (opcional):** Apache vía XAMPP, Laragon o WAMP, o el servidor embebido de PHP (`php -S`).
 * **Node.js (opcional, solo para pruebas automatizadas):** Versión 18+ con Playwright.
-* **Ollama (opcional, para IA generativa local):** Servidor local en `http://127.0.0.1:11434` con el modelo `qwen2.5:3b` (si no está instalado, el Asesor IA opera con su motor determinista integrado).
 
 ---
 
@@ -44,15 +43,12 @@ Luego abre en tu navegador: `http://127.0.0.1:8085/index.html`
 
 ---
 
-## 🤖 Asesor Financiero IA (Híbrido: Ollama + Motor Determinista)
+## 📊 Motor Financiero Determinista y Recálculo en Cascada
 
-El panel del Asesor IA (accesible desde la barra superior o el menú lateral) interpreta comandos en lenguaje cotidiano (*"harina subió a 4500 el kilo"*, *"torta de zanahoria con 300g de harina..."*, *"¿cuál es mi receta menos rentable?"*):
+Costia calcula la rentabilidad real de cada receta sin cajas negras:
 
-* **Con Ollama activo:** `backend/api/asesor.php` consulta `http://127.0.0.1:11434` (modelo recomendado: `qwen2.5:3b`) protegido con filtros CORS estrictos (`localhost` / `127.0.0.1`) y guardrails contra *prompt injection*.
-  ```bash
-  ollama pull qwen2.5:3b
-  ```
-* **Sin Ollama:** Conmuta transparentemente al analizador modular del frontend (`assets/js/asesor/`) sin bloquear ninguna función.
+* **Recálculo automático en cascada:** Al actualizar el precio de cualquier materia prima en `insumos.html`, todas las recetas dependientes recalculan costo real, margen y precio sugerido al instante.
+* **Punto de equilibrio multiproducto (`assets/js/finanzas.js`):** Estima cuántas unidades y ventas diarias requiere tu catálogo para cubrir arriendo, servicios y nómina mensual.
 
 ---
 
@@ -87,7 +83,7 @@ proyecto_costia/
 ├── playwright.config.js            # Configuración E2E portable
 ├── assets/
 │   ├── css/
-│   │   ├── base.css                # Tokens Atelier Cálido, tipografía, botones, Asesor IA
+│   │   ├── base.css                # Tokens Atelier Cálido, tipografía y botones globales
 │   │   ├── terminal-theme.css      # Variables de tema claro/oscuro y barra móvil
 │   │   ├── app-shell.css           # Layout lateral, topbar y viewport responsivo
 │   │   ├── app.css                 # Componentes compartidos, modales y confirmaciones
@@ -112,8 +108,7 @@ proyecto_costia/
 │       ├── configuracion.js        # Gastos fijos, nómina, respaldo JSON y cuenta
 │       ├── login.js / registro.js  # Autenticación y aceptación legal Habeas Data
 │       ├── presentacion.js         # Simulador interactivo de index.html
-│       ├── asesor-agente.js        # Orquestador del Asesor Financiero IA
-│       └── asesor/                 # Módulos: parser, finanzas, comandos, flujo y UI
+│       └── finanzas.js             # MotorFinanzas: márgenes sugeridos, equilibrio y delivery
 ├── backend/
 │   ├── conexion.php                # Diagnóstico rápido de conexión MySQL
 │   ├── config/
@@ -126,8 +121,7 @@ proyecto_costia/
 │   │   ├── productos.php           # REST GET/POST/PATCH/DELETE (ACID) para productos
 │   │   ├── configuracion.php       # REST GET/POST/PUT para identidad y gastos fijos del negocio
 │   │   ├── demo.php                # Restauración transaccional de catálogo demo
-│   │   ├── eliminar-cuenta.php     # Derecho al Olvido (borrado en cascada Habeas Data)
-│   │   └── asesor.php              # Puente seguro hacia Ollama local + guardrails
+│   │   └── eliminar-cuenta.php     # Derecho al Olvido (borrado en cascada Habeas Data)
 │   └── auth/                       # login.php, registro.php, session.php, logout.php
 ├── database/
 │   └── database.sql                # DDL/DML 3FN completo (10 insumos, 7 recetas, usuario demo)
@@ -164,7 +158,7 @@ Si vas a estudiar o sustentar el proyecto, sigue este orden:
    * [`assets/js/dashboard.js`](assets/js/dashboard.js) → Simulador Mostrador vs Delivery (25%), prueba de estrés e Impoconsumo (8%).
    * [`assets/js/crear-producto.js`](assets/js/crear-producto.js) → Wizard de 3 pasos, alerta de unidad desproporcionada y prorrateo.
    * [`assets/js/configuracion.js`](assets/js/configuracion.js) + [`assets/js/ficha-tecnica.js`](assets/js/ficha-tecnica.js) → Prorrateo de nómina, exportación JSON y PDF imprimible.
-4. **Asesor Financiero IA:**
-   * [`assets/js/asesor-agente.js`](assets/js/asesor-agente.js) + [`assets/js/asesor/`](assets/js/asesor/) + [`backend/api/asesor.php`](backend/api/asesor.php).
+4. **Motor Financiero y Punto de Equilibrio:**
+   * [`assets/js/finanzas.js`](assets/js/finanzas.js) + [`assets/js/equilibrio.js`](assets/js/equilibrio.js).
 
 Para el guion detallado de exposición y respuestas a preguntas del docente, consulta [`docs/entregas/GUIA_PRESENTACION.md`](docs/entregas/GUIA_PRESENTACION.md).

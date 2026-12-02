@@ -123,8 +123,8 @@ class FichaTecnicaControlador {
             const costoUd = p.calcularCostoUnidad(insumos);
             const precioVenta = p.calcularPrecioVenta(insumos);
             const gananciaUd = p.calcularGananciaNeta(insumos);
-            const precioDelivery = (typeof AsesorFinanzas !== 'undefined' && typeof AsesorFinanzas.calcularPrecioAppDelivery === 'function')
-                ? AsesorFinanzas.calcularPrecioAppDelivery(precioVenta, comisionDeliveryPct)
+            const precioDelivery = (typeof MotorFinanzas !== 'undefined' && typeof MotorFinanzas.calcularPrecioAppDelivery === 'function')
+                ? MotorFinanzas.calcularPrecioAppDelivery(precioVenta, comisionDeliveryPct)
                 : Math.round(precioVenta / (1 - (comisionDeliveryPct / 100)));
 
             const valorFmt = Number(Number(p.valorModo).toFixed(1));
@@ -258,8 +258,8 @@ class FichaTecnicaControlador {
         const uds          = Math.max(1, prod.unidadesProducidas || 1);
 
         const comisionDeliveryPct = this.obtenerComisionDeliveryPct();
-        const precioDelivery = (typeof AsesorFinanzas !== 'undefined' && typeof AsesorFinanzas.calcularPrecioAppDelivery === 'function')
-            ? AsesorFinanzas.calcularPrecioAppDelivery(precioVenta, comisionDeliveryPct)
+        const precioDelivery = (typeof MotorFinanzas !== 'undefined' && typeof MotorFinanzas.calcularPrecioAppDelivery === 'function')
+            ? MotorFinanzas.calcularPrecioAppDelivery(precioVenta, comisionDeliveryPct)
             : Math.round(precioVenta / (1 - (comisionDeliveryPct / 100)));
 
         setElTxt('ficha-label-delivery-hdr', `Delivery (Apps ${comisionDeliveryPct}%)`);
@@ -455,8 +455,8 @@ class FichaTecnicaControlador {
             const gananciaUd = p.calcularGananciaNeta(insumos);
             const mermaCosto = p.calcularCostoMerma(insumos);
             const uds = Math.max(1, p.unidadesProducidas || 1);
-            const precioDelivery = (typeof AsesorFinanzas !== 'undefined' && typeof AsesorFinanzas.calcularPrecioAppDelivery === 'function')
-                ? AsesorFinanzas.calcularPrecioAppDelivery(precioVenta, comisionDeliveryPct)
+            const precioDelivery = (typeof MotorFinanzas !== 'undefined' && typeof MotorFinanzas.calcularPrecioAppDelivery === 'function')
+                ? MotorFinanzas.calcularPrecioAppDelivery(precioVenta, comisionDeliveryPct)
                 : Math.round(precioVenta / (1 - (comisionDeliveryPct / 100)));
 
             const valorFmtDet = Number(Number(p.valorModo).toFixed(1));

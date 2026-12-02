@@ -14,7 +14,7 @@
 5. [Arquitectura Técnica y Patrones de Diseño](#5-arquitectura-técnica-y-patrones-de-diseño)
 6. [Base de Datos Relacional y Modelo 3FN](#6-base-de-datos-relacional-y-modelo-3fn)
 7. [Lógica Matemática, Tributaria y Gastronómica de Costeo](#7-lógica-matemática-tributaria-y-gastronómica-de-costeo)
-8. [Seguridad, Privacidad y Asesor IA](#8-seguridad-privacidad-y-asesor-ia)
+8. [Seguridad, Privacidad y Blindaje Backend](#8-seguridad-privacidad-y-blindaje-backend)
 9. [Paso a Paso de la Demostración en Vivo (Live Demo)](#9-paso-a-paso-de-la-demostración-en-vivo)
 10. [Banco de Preguntas Trampa del Docente y Respuestas Modelo](#10-banco-de-preguntas-trampa-del-docente-y-respuestas-modelo)
 11. [Plan de Contingencia](#11-plan-de-contingencia)
@@ -32,7 +32,7 @@
 | **Base de Datos** | **MySQL 8.0 / MariaDB** con motor **InnoDB** (claves foráneas y transacciones ACID) |
 | **Frontend** | **JavaScript ES6+ Vanilla** (POO, Fetch API, `StoreService` híbrido, PWA vía `sw.js`) |
 | **Estilos y Maquetación** | **CSS3 Modular** (Variables CSS, Grid/Flexbox, Ledger Bars, `@media print`, WCAG AA claro/oscuro, sin desbordamiento desde `360px`) |
-| **Asesor IA** | Integración local con **Ollama (`qwen2.5:3b`)** + motor determinista modular offline en JavaScript (`assets/js/asesor/`) |
+| **Motor Financiero** | Cálculo determinista modular en JavaScript (`assets/js/finanzas.js` + `assets/js/models.js`): márgenes, recálculo en cascada, Delivery y punto de equilibrio multiproducto |
 | **Calidad Verificada** | **Playwright E2E** (17 suites automatizadas: cálculo, UX, seguridad, responsive, modo oscuro y CRUD) |
 
 ---
@@ -57,10 +57,10 @@ En negocios gastronómicos (panaderías, pastelerías, cafeterías, talleres de 
   3. **Insumos (`insumos.html`) y Nueva Receta (`crear-producto.html`):** Wizard de 3 pasos, alerta de unidad gigante y prorrateo de gastos.
   4. **Fichas PDF (`ficha-tecnica.html`) y Mi Negocio (`configuracion.html`):** Impresión estandarizada y cálculo de nómina por lote.
 
-### 👤 Integrante B: "Arquitectura, Backend PHP, MySQL, Seguridad e IA"
+### 👤 Integrante B: "Arquitectura, Backend PHP, MySQL y Seguridad"
 * Explica el patrón **MVC desacoplado**, el **Singleton PDO** (`Database.php`) con auto-migración de columnas y la sincronización híbrida (`StoreService`).
 * Explica el esquema relacional en **3FN**, la relación $N:M$ en `receta_items` y las **Transacciones ACID** en `ProductoController.php` y `demo.php`.
-* Detalla las capas de **seguridad y privacidad** (BCRYPT, PDO preparado, cookies `HttpOnly`/`SameSite=Lax`, rate limiting en login, anti-IDOR, Habeas Data Ley 1581 y Ley 1480) y la arquitectura del **Asesor IA** con guardrails contra *prompt injection*.
+* Detalla las capas de **seguridad y privacidad** (BCRYPT, PDO preparado, cookies `HttpOnly`/`SameSite=Lax`, tokens CSRF, rate limiting en login, anti-IDOR y Habeas Data Ley 1581 / Ley 1480).
 
 ---
 
@@ -79,10 +79,10 @@ En negocios gastronómicos (panaderías, pastelerías, cafeterías, talleres de 
    - Entrar al **Wizard de 3 pasos**, agregar Harina (ver que sugiere `g`), simular el error `200 kg` para activar la alerta y corregir en 1 clic, avanzar al Paso 2 (cuota proporcional de gastos fijos) y Paso 3 (liquidación final e Impoconsumo 8%).
 3. **Mi Negocio (`configuracion.html`) y Fichas Técnicas (`ficha-tecnica.html`):**
    - Ajustar número de operarios o lotes al mes en Mi Negocio mostrando el recálculo instantáneo guardado en MySQL (`configuracion.php`), descargar respaldo JSON o abrir una ficha técnica lista para imprimir/PDF.
-4. **Asesor IA:** Abrir el drawer superior (`Asesor IA`) y pedirle *"Harina de trigo subió a 3800"* o consultar qué receta recalcular.
+4. **Punto de Equilibrio (`equilibrio.html`) y Recálculo en Cascada:** Mostrar cómo al actualizar un insumo se recalculan las recetas y metas de equilibrio multiproducto en tiempo real.
 
-### Minuto 6:30 – 8:30 | Transacciones ACID, Seguridad y Guardrails IA (Integrante B)
-> *"Al guardar una receta o restaurar el catálogo demo, el backend ejecuta transacciones ACID (`beginTransaction`, `commit`, `rollBack`). Cada endpoint valida sesión PHP con cookies `HttpOnly`, verifica propiedad por `usuario_id` (anti-IDOR), aplica rate limiting contra fuerza bruta en login, cumple Ley 1581 de Habeas Data (exportación JSON y eliminación en cascada en `eliminar-cuenta.php`), y blinda el Asesor IA en `asesor.php` contra prompt injection y CORS no autorizados."*
+### Minuto 6:30 – 8:30 | Transacciones ACID y Seguridad (Integrante B)
+> *"Al guardar una receta o restaurar el catálogo demo, el backend ejecuta transacciones ACID (`beginTransaction`, `commit`, `rollBack`). Cada endpoint valida sesión PHP con cookies `HttpOnly` y token `X-CSRF-Token`, verifica propiedad por `usuario_id` (anti-IDOR), aplica rate limiting contra fuerza bruta en login y cumple Ley 1581 de Habeas Data (exportación JSON y eliminación en cascada en `eliminar-cuenta.php`)."*
 
 ### Minuto 8:30 – 9:30 | Calidad Automatizada y Cierre (Ambos)
 > *"Todo el flujo está respaldado por una batería de pruebas E2E con **Playwright** que valida cálculos, seguridad, responsividad móvil sin desbordamiento horizontal y accesibilidad WCAG AA claro/oscuro."*
@@ -108,7 +108,7 @@ En negocios gastronómicos (panaderías, pastelerías, cafeterías, talleres de 
                                  ▼
  ┌───────────────────────────────────────────────────────────────────┐
  │                    SERVICIO HÍBRIDO (StoreService)                │
- │   assets/js/store.js + models.js + theme.js + asesor/*            │
+ │   assets/js/store.js + models.js + theme.js + finanzas.js         │
  │   - Con sesión MySQL: sincroniza insumos, productos y config      │
  │   - Sin sesión / offline: opera sobre localStorage transparente   │
  └───────────────────────────────┬───────────────────────────────────┘
@@ -121,7 +121,6 @@ En negocios gastronómicos (panaderías, pastelerías, cafeterías, talleres de 
  │   - backend/controllers/InsumoController.php                      │
  │   - backend/controllers/ProductoController.php                    │
  │   - backend/api/configuracion.php | demo.php | eliminar-cuenta.php│
- │   - backend/api/asesor.php (Puente Ollama + Guardrails)           │
  └───────────────────────────────┬───────────────────────────────────┘
                                  │ Modelos PDO + Singleton Database
                                  ▼
@@ -136,7 +135,7 @@ En negocios gastronómicos (panaderías, pastelerías, cafeterías, talleres de 
 1. **MVC Desacoplado:** Vistas HTML/CSS + JS de vista hablan vía JSON con controladores PHP sin mezclar HTML dentro del backend.
 2. **Singleton (`backend/config/Database.php`):** `Database::getConnection()` mantiene una sola instancia `PDO` por petición y ejecuta `asegurarEsquema()` para crear/migrar tablas automáticamente.
 3. **Estrategia Híbrida (`assets/js/store.js`):** `StoreService` centraliza el estado y sincroniza con `/backend/api/insumos.php`, `/backend/api/productos.php` y `/backend/api/configuracion.php` cuando hay sesión activa.
-4. **Arquitectura Modular del Asesor (`assets/js/asesor/`):** Dividido por responsabilidad única (`asesor-parser.js`, `asesor-finanzas.js`, `asesor-comandos.js`, `asesor-flujo.js`, `asesor-ui.js` y `asesor-agente.js`).
+4. **Motor Financiero Modular (`assets/js/finanzas.js`):** Encapsula el cálculo determinista de márgenes sugeridos, punto de equilibrio unitario/multiproducto y precios equivalentes para apps de Delivery.
 
 ---
 
@@ -178,7 +177,7 @@ $$\text{Precio Delivery} = \frac{\text{Costo Unitario}}{1 - \text{Margen} - \tex
 
 ---
 
-## 8. Seguridad, Privacidad y Asesor IA
+## 8. Seguridad, Privacidad y Blindaje Backend
 
 | Vector / Norma | Implementación Real en el Código |
 | :--- | :--- |
@@ -187,9 +186,8 @@ $$\text{Precio Delivery} = \frac{\text{Costo Unitario}}{1 - \text{Margen} - \tex
 | **Fuerza bruta (Login)** | Rate limiting por IP en archivo temporal con ventana de bloqueo (`verificarRateLimit()` en `AuthController.php`). |
 | **XSS** | `StoreService.escapeHtml()` en renders dinámicos del DOM y sanitización en servidor. |
 | **IDOR / BOLA** | Validación estricta de propiedad de cuenta por `usuario_id` en insumos, recetas y productos (`ProductoController.php`, prueba `SEC-002`). |
-| **CSRF destructivo & Cookies** | Métodos `POST` exclusivos para mutaciones destructivas (`demo.php`, `eliminar-cuenta.php`), `GET` rechazado con HTTP `405`. Cookies `HttpOnly`, `SameSite=Lax` y cabeceras `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff` en `Session.php`. |
+| **CSRF destructivo & Cookies** | Token `X-CSRF-Token` validado en mutaciones de sesión/administración, métodos `POST` exclusivos para acciones destructivas (`demo.php`, `eliminar-cuenta.php`), cookies `HttpOnly`, `SameSite=Lax` y cabeceras `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff` en `Session.php`. |
 | **Habeas Data & Consumidor** | Políticas dedicadas ([`privacidad.html`](../../paginas/privacidad.html), [`terminos.html`](../../paginas/terminos.html)), registro de aceptación e IP al registrarse, **exportación JSON** en `store.js` y **Derecho al Olvido** en cascada en [`eliminar-cuenta.php`](../../backend/api/eliminar-cuenta.php). |
-| **Guardrails Asesor IA** | [`backend/api/asesor.php`](../../backend/api/asesor.php) valida origen CORS local y filtra intentos de *prompt injection*, *jailbreak* o comandos fuera de dominio mediante `esSolicitudNoSoportada()`. |
 
 ---
 
@@ -203,7 +201,7 @@ $$\text{Precio Delivery} = \frac{\text{Costo Unitario}}{1 - \text{Margen} - \tex
 6. **Nueva Receta (`paginas/crear-producto.html`):** Probar el Wizard de 3 pasos, activar la alerta de cantidad gigante (`200 kg` -> clic en corregir a `g`), pasar a gastos proporcionales y guardar.
 7. **Mi Negocio (`paginas/configuracion.html`):** Cambiar número de trabajadores (ej. `3` operarios), mostrar el recálculo instantáneo de nómina por lote y pulsar **Guardar todos los cambios** (se guarda en MySQL vía `configuracion.php`).
 8. **Fichas Técnicas (`paginas/ficha-tecnica.html`):** Abrir una ficha individual y previsualizar su versión de impresión / PDF.
-9. **Asesor IA:** Abrir el chat del Asesor en la barra superior y escribir `"sube el azúcar a 3500 el kilo"` para ver la detección y recalculo en vivo.
+9. **Punto de Equilibrio (`paginas/equilibrio.html`):** Ajustar el mix de ventas del catálogo para ver cuántas unidades diarias cubren los gastos fijos mensuales.
 
 ---
 
@@ -224,8 +222,8 @@ Primero, todas las consultas de lectura, edición y borrado filtran por `$usuari
 ### 5. *"¿La configuración del negocio (arriendo, nómina, delivery) también persiste en MySQL?"*
 Sí. Se almacena en la columna `config_gastos` y `negocio` de la tabla `usuarios` mediante el endpoint `backend/api/configuracion.php`, sincronizado bidireccionalmente desde `StoreService`.
 
-### 6. *"¿Qué pasa si Ollama no está encendido durante una demostración?"*
-El frontend consulta `/backend/api/asesor.php?ping=1`; si Ollama no responde, `asesor-agente.js` utiliza automáticamente el analizador léxico/financiero local (`asesor-parser.js`, `asesor-finanzas.js`, `asesor-comandos.js`) sin interrumpir la experiencia.
+### 6. *"¿Cómo garantizan que el sistema opere aunque falle la conexión con el servidor?"*
+`StoreService` sincroniza con la API REST en PHP/MySQL cuando existe sesión activa y mantiene un espejo estructurado en `localStorage` para el modo demostración, protegiendo las mutaciones autenticadas para que no oculten errores reales del servidor.
 
 ---
 
@@ -254,6 +252,6 @@ Lee estos archivos en orden para dominar todo el proyecto en ~30 minutos:
    - `assets/js/models.js` — Clases `Insumo`, `Producto`, `ItemReceta` y `UnidadConverter`.
    - `assets/js/store.js` — `StoreService` (cómo habla con `/backend/api/*` y hace fallback a `localStorage`).
    - `assets/js/dashboard.js` y `assets/js/crear-producto.js` — Lógica del Simulador y del Wizard de 3 pasos.
-4. **Asesor IA y Pruebas E2E (5 min):**
-   - `assets/js/asesor-agente.js` + `backend/api/asesor.php` — Flujo conversacional y guardrails.
+4. **Motor Financiero y Pruebas E2E (5 min):**
+   - `assets/js/finanzas.js` + `assets/js/equilibrio.js` — Márgenes sugeridos, Delivery y Punto de Equilibrio multiproducto.
    - `tests/security.spec.js` y `tests/ux-transformation.spec.js` — Cómo se prueban seguridad y flujos automáticamente.
